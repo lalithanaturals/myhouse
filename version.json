@@ -1,11 +1,11 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "date": "7 Dec 2026",
   "notes": [
+    "Shows who is signed in (name, email and Admin or Family)",
+    "Version number in the menu and on How to use",
+    "Update popup when a new version is out",
     "New pages: Home Items, Study and Trips",
-    "Simpler menu, with every other section under More",
-    "How to use guide",
-    "Ocean, Emerald, Sunset and Midnight Glass themes",
-    "Smoother buttons and animations, clearer layout on phones"
+    "Simpler menu, with every other section under More"
   ]
 }
