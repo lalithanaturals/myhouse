@@ -240,7 +240,9 @@ form.add{gap:12px}form.add>button{flex:1 1 100%;min-height:48px;font-size:15px}
 @media(max-width:600px){.stack tr{padding:12px 0}.stack td{padding-top:4px;padding-bottom:4px}.kv{font-size:13px}.bar{gap:8px}.themes{gap:12px}.mods{gap:10px}.mod{padding:12px}}
 .ver{display:block;font-size:12px;opacity:.75}
 /* ---------- rainbow glass ---------- */
-.thsec{margin:22px 0 10px;font-size:14px;color:var(--mut)}.thsec:first-of-type{margin-top:6px}
+.thsec{margin:22px 0 10px;font-size:14px;color:var(--mut)}
+.olist .orow{gap:8px;padding:6px 0}.mv{display:flex;gap:2px;flex:none}.mv .x{font-size:16px;min-width:34px;min-height:34px;padding:0;border-radius:8px}.mv .x:disabled{opacity:.25;pointer-events:none}.orow .ed{min-width:0}.oname{padding:6px}.cdsel{width:auto;flex:none;min-height:36px;padding:4px 8px;font-size:14px;font-weight:700}.cdsel.cr{color:var(--in)}.cdsel.dr{color:var(--out)}.bamt{width:7em;flex:none}.xsp{width:36px;flex:none}
+.updpill{cursor:pointer;font-weight:700;color:#fff!important;background:var(--g)!important;border-color:var(--g)!important;animation:pop .6s var(--spring) both,glow 2s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 30%,transparent)}}.thsec:first-of-type{margin-top:6px}
 :root{--rb:linear-gradient(90deg,#ff4d6d,#ff9933,#ffd23f,#2ec478,#33a1ff,#7a5cff,#d14dff);--rbt:linear-gradient(90deg,#e0245e,#e8700a,#1f9d55,#1d6fe0,#7a3cff)}
 :root[data-rainbow="1"] body::after{opacity:.7;animation:drift2 60s ease-in-out infinite alternate,hue 50s linear infinite}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
@@ -589,7 +591,7 @@ $('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand"><b
 <div class="sbal"><span>Closing balance</span><b data-v="${bal()}">${INR(bal())}</b><small>${mName(ym)}: in ${INR(sum(mt.filter(isIn),t=>t.amt))} · out ${INR(sum(mt.filter(isOut),t=>t.amt))}</small></div>
 ${menuBtn((TB.find(t=>t[0]===v)||TB[0])[1],cnt.approvals)}<div class="snav" role="navigation" aria-label="Sections">${navHTML(NAVG,TB.filter(([k])=>k==='more'||k===v||menuVis().includes(k)||(k==='approvals'&&role==='admin')).map(([k,l])=>({k,l,ic:k,c:cnt[k]})),v)}</div>
 <div class="sfoot">${whoHTML()}<span class="ver">${verTxt()}</span><span id="st">${esc(status)}</span>${window.fbSignOut?`<button class="sm ghost signout" data-act="signout">Sign out</button>`:""}</div></aside>
-<div class="mainc${changed?' enter':''}"><header class="top"><div><h1>${(TABS.find(t=>t[0]===v)||TABS[0])[1]}</h1><p class="muted">${SUB[v]||''}</p></div><div class="chips">${whoChip()}<span class="chip">${DAYL[tIdx]}, ${dFmt(today)}</span><span class="chip">Week ${wk} of ${mName(ym)}</span></div></header>
+<div class="mainc${changed?' enter':''}"><header class="top"><div><h1>${(TABS.find(t=>t[0]===v)||TABS[0])[1]}</h1><p class="muted">${SUB[v]||''}</p></div><div class="chips">${updPill()}${whoChip()}<span class="chip">${DAYL[tIdx]}, ${dFmt(today)}</span><span class="chip">Week ${wk} of ${mName(ym)}</span></div></header>
 <main>${role==='local'?'<div class="note"><span><b>Device-only version.</b> Entries are saved in this browser on this device only. Sign-in and family access switch on once Firebase is connected.</span></div>':''}${S.sample?'<div class="note"><span>Amounts and November entries are sample figures based on your description. Clear the entries to start your own books; the family, dues, payroll, schedules and meal plan stay so you only correct the amounts and names.</span><button class="sm" data-act="clearSample">Clear sample entries</button></div>':''}${readOnly?'<div class="note">You can view these accounts but not change them. Ask the owner for edit access.</div>':''}${V[v]()}</main></div></div>
 <div class="dlg" id="dlg" hidden></div><datalist id="ppl">${people().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`;
 fitAll();if(first)countUp('.sbal [data-v], main [data-v]');else if(changed)countUp('main [data-v]')}
@@ -754,7 +756,7 @@ const apprBanner=()=>{if(role!=='admin')return '';const pa=pendingAll();if(!pa.l
 const maintPending=()=>{if(role!=='admin')return '';const pa=pendingAll().filter(([u,e])=>e.kind==='maint');if(!pa.length)return '';return `<div class="card" style="margin-bottom:16px"><h2>Requests from family · waiting for approval</h2><ul class="list">${pa.map(([u,e])=>`<li><span class="grow"><b>${esc(e.data?.item)}</b> <span class="muted">· ${esc(e.data?.asset||'')} · from ${esc(uName(u))} · ${dFmt((e.at||'').slice(0,10))}</span></span><button class="sm" data-act="approve" data-id="${esc(u)}|${esc(e.id)}">Approve</button><button class="sm ghost" data-act="reject" data-id="${esc(u)}|${esc(e.id)}">Reject</button></li>`).join('')}</ul><p class="muted">Approving adds it to the Maintenance log below.</p></div>`};
 A.goAppr=()=>{location.hash='approvals'};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='2.3.0',APP_DATE='7 Dec 2026';
+const APP_VERSION='2.4.0',APP_DATE='7 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
@@ -771,11 +773,44 @@ el.onclick=e=>{const b=e.target.closest('[data-upd]');if(!b&&e.target!==el)retur
 async function checkUpdate(manual){if(!manual&&Date.now()-lastChk<60000)return;lastChk=Date.now();
 if(inClaude){if(manual)toast('In Claude this app updates by itself. You have version '+APP_VERSION);return}
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
-if(j&&j.version&&newer(j.version,APP_VERSION)){updShown=manual?'':updShown;if(manual)try{sessionStorage.removeItem('upd-later')}catch{}showUpdate(j)}else if(manual)toast('You have the latest version ('+APP_VERSION+')')}
+if(j&&j.version&&newer(j.version,APP_VERSION)){newVer=j;pillIn();updShown=manual?'':updShown;if(manual)try{sessionStorage.removeItem('upd-later')}catch{}showUpdate(j)}else if(manual)toast('You have the latest version ('+APP_VERSION+')')}
 catch{if(manual)toast('Could not check for updates right now')}}
 A.chkUpd=()=>checkUpdate(true);
-setTimeout(()=>checkUpdate(),4000);setInterval(()=>checkUpdate(),5*60000);
+setTimeout(()=>checkUpdate(),4000);setInterval(()=>checkUpdate(),2*60000);addEventListener('focus',()=>checkUpdate());addEventListener('online',()=>checkUpdate());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+/* ---------- lists: credit/debit, rename, reorder ---------- */
+const REFS={modes:[['txns','mode']],secs:[['groceries','sec']],assets:[['repairs','asset']],slots:[['cleaning','time']],remCats:[['reminders','type']]};
+function renameRefs(k,old,val){
+if(k==='inCats'||k==='outCats'){for(const t of S.txns)if(t.cat===old)t.cat=val;for(const r of S.recur)if(r.cat===old)r.cat=val;for(const r of S.reminders)if(r.lcat===old)r.lcat=val;
+const bi=S.opts.budgetCats.indexOf(old);if(bi>-1)S.opts.budgetCats[bi]=val;if(old in S.budgets){S.budgets[val]=S.budgets[old];delete S.budgets[old]}return}
+for(const[coll,f]of REFS[k]||[])for(const x of S[coll]||[])if(x[f]===old)x[f]=val}
+const optLocked=(k,v)=>LOCK.has(v)&&k!=='budgetCats';
+const mvBtns=(k,i,n)=>`<span class="mv"><button type="button" class="x" data-act="mvOpt" data-id="${k}|${i}|-1" aria-label="Move up"${i===0?' disabled':''}>↑</button><button type="button" class="x" data-act="mvOpt" data-id="${k}|${i}|1" aria-label="Move down"${i===n-1?' disabled':''}>↓</button></span>`;
+const optRow=(k,v,i,n,extra='')=>{const lk=optLocked(k,v);return `<li class="orow">${mvBtns(k,i,n)}${lk?`<span class="grow oname"><b>${esc(v)}</b> <small class="muted" title="Used for automatic posting, so the name stays fixed">🔒 built-in</small></span>`:`<input class="ed grow" value="${esc(v)}" data-chg="renOpt" data-k="${k}" data-i="${i}" aria-label="Rename ${esc(v)}">`}${extra}${lk?'<span class="xsp"></span>':`<button type="button" class="x" aria-label="Remove ${esc(v)}" data-act="rmOpt" data-id="${k}|${i}">×</button>`}</li>`};
+Object.assign(V,{lists(){
+const cats=[...S.opts.inCats.map((v,i)=>['inCats',v,i,S.opts.inCats.length]),...S.opts.outCats.map((v,i)=>['outCats',v,i,S.opts.outCats.length])];
+const typeSel=(k,v,i)=>optLocked(k,v)?`<span class="tag ${k==='inCats'?'paid':'late'}">${k==='inCats'?'Credit':'Debit'}</span>`:`<select class="cdsel ${k==='inCats'?'cr':'dr'}" data-chg="typeOpt" data-k="${k}" data-i="${i}" aria-label="Credit or debit"><option value="in"${k==='inCats'?' selected':''}>Credit</option><option value="out"${k==='outCats'?' selected':''}>Debit</option></select>`;
+const sec=(k,title,sub)=>`<h3>${title} <span class="muted">${S.opts[k].length}</span></h3><p class="muted" style="margin:-4px 0 6px">${sub}</p><ul class="list olist">${S.opts[k].map((v,i)=>optRow(k,v,i,S.opts[k].length,typeSel(k,v,i))).join('')}</ul>`;
+const others=LISTS.filter(([k])=>!['inCats','outCats'].includes(k));
+return `<div class="card"><h2>Ledger categories · Credit and Debit</h2>
+<form class="add" data-form="optcat"><label class="f" style="flex-basis:240px">New category<input name="name" required placeholder="e.g. Gift received"></label><label class="f">Credit or debit<select name="type"><option value="in">Credit · money in</option><option value="out" selected>Debit · money out</option></select></label><button>Add category</button></form>
+<div class="cols" style="margin-top:0">${'<div>'+sec('inCats','Credit · money in','Receipts that add to the balance')+'</div><div>'+sec('outCats','Debit · money out','Payments that reduce the balance')+'</div>'}</div>
+<p class="muted">Change a name by typing over it. Switch Credit or Debit with the box on the right; past entries keep the type they were posted with. Use ↑ ↓ to set the order shown in every dropdown.</p></div>
+<div class="board" style="margin-top:16px">${others.map(([k,t])=>{const L=S.opts[k];return `<div class="card"><h2>${t} <span class="muted">${L.length}</span></h2><ul class="list olist">${L.map((v,i)=>optRow(k,v,i,L.length,k==='budgetCats'?`<input class="ed r bamt" type="number" min="0" value="${+S.budgets[v]||0}" data-chg="budget" data-cat="${esc(v)}" aria-label="Monthly budget for ${esc(v)}">`:'')).join('')}</ul>
+<form class="add" data-form="opt" style="margin:12px 0 0"><input type="hidden" name="k" value="${k}">${k==='budgetCats'?`<label class="f" style="flex-basis:200px">Category<select name="name">${opts(FORM_OUT.filter(c=>!BUDGET_CATS.includes(c)))}</select></label><label class="f">Monthly budget (₹)<input type="number" name="amt" min="0" value="0"></label>`:`<label class="f" style="flex-basis:200px">New option<input name="name" required></label>`}<button>Add</button></form></div>`}).join('')}</div>
+<p class="muted">Removing an option only hides it from dropdowns; past entries keep it. Built-in options are used for automatic posting, so their names stay fixed, but you can still move them.</p>`}});
+Object.assign(F,{optcat(d){const k=d.type==='in'?'inCats':'outCats',v=(d.name||'').trim();if(!v)return;if([...S.opts.inCats,...S.opts.outCats].some(x=>x.toLowerCase()===v.toLowerCase())){toast('That category already exists');return}commit(()=>S.opts[k].push(v),(d.type==='in'?'Credit':'Debit')+' category added',true)}});
+Object.assign(A,{mvOpt(x){const[k,i,d]=x.split('|'),a=+i,b=a+(+d),L=S.opts[k];if(!L||b<0||b>=L.length)return;commit(()=>{const L2=S.opts[k];[L2[a],L2[b]]=[L2[b],L2[a]]})}});
+Object.assign(X,{
+renOpt(t){const k=t.dataset.k,i=+t.dataset.i,old=S.opts[k][i],val=t.value.trim();if(!val||val===old){t.value=old;return}
+const pool=k==='inCats'||k==='outCats'?[...S.opts.inCats,...S.opts.outCats]:S.opts[k];if(pool.some(x=>x!==old&&x.toLowerCase()===val.toLowerCase())){toast('That name is already used');t.value=old;return}
+commit(()=>{S.opts[k][i]=val;renameRefs(k,old,val)},'Renamed to '+val,true)},
+typeOpt(t){const k=t.dataset.k,i=+t.dataset.i,v=S.opts[k][i],to=t.value==='in'?'inCats':'outCats';if(to===k)return;
+commit(()=>{S.opts[k].splice(i,1);S.opts[to].push(v);if(to==='inCats'){S.opts.budgetCats=S.opts.budgetCats.filter(x=>x!==v)}},v+' is now '+(to==='inCats'?'Credit':'Debit'),true)}});
+let newVer=null;
+const updPill=()=>newVer?`<button type="button" class="chip updpill" data-act="doUpd">New version ${esc(newVer.version)} · tap to update</button>`:'';
+const pillIn=()=>document.querySelectorAll('.top .chips').forEach(c=>{if(!c.querySelector('.updpill'))c.insertAdjacentHTML('afterbegin',updPill())});
+A.doUpd=()=>location.reload();
 const uid_=uid;
 /* ---------- roles, storage, family app ---------- */
 const MODS=[['expense','Add expenses','Post a payment with category, amount and mode'],['receipt','Add receipts','Record money received'],['purchase','Record purchases','Grocery, vegetables or medicine bills'],['shop','Shopping list','See the list, tick items bought, ask for new items'],['maint','Maintenance requests','Report something that needs repair'],['clean','Housekeeping','See the schedule and tick today\'s jobs'],['meals','Meal plan','See the weekly menu'],['tasks','My tasks','See jobs assigned to them and update them']];
@@ -890,7 +925,7 @@ const title=(FT.find(f=>f[0]===v)||[])[2]||'Household';
 $('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand"><b>Household</b><span>${esc(P.name||PROF[me]||'Family member')} · family entry</span></div>
 <div class="sbal"><span>Your entries</span><b>${pend} waiting</b><small>${mine.filter(e=>e.status==='approved').length} added · ${mine.filter(e=>e.status==='rejected').length} not accepted</small></div>
 ${menuBtn(title,pend)}<div class="snav" role="navigation" aria-label="Sections">${navHTML(FNAVG,items.map(([k,,l,ic])=>({k,l,ic,c:k==='f-mine'?pend:0})),v)}</div><div class="sfoot">${whoHTML()}<span class="ver">${verTxt()}</span><span id="st">${esc(status)}</span>${window.fbSignOut?`<button class="sm ghost signout" data-act="signout">Sign out</button>`:""}</div></aside>
-<div class="mainc${changed?' enter':''}"><header class="top"><div><h1>${title}</h1><p class="muted">${role==='loading'?'Loading…':'Enter details here. Admins see and approve them.'}</p></div><div class="chips">${whoChip()}<span class="chip">${DAYL[tIdx]}, ${dFmt(today)}</span></div></header>
+<div class="mainc${changed?' enter':''}"><header class="top"><div><h1>${title}</h1><p class="muted">${role==='loading'?'Loading…':'Enter details here. Admins see and approve them.'}</p></div><div class="chips">${updPill()}${whoChip()}<span class="chip">${DAYL[tIdx]}, ${dFmt(today)}</span></div></header>
 <main>${P.blocked?'<div class="note">Your access is paused. Please ask an admin.</div>':readOnly?'<div class="note">You can look but not send entries. Ask the owner to share the app with you as Contributor.</div>':''}${!HOME&&role==='family'?'<div class="note">Waiting for an admin to finish setting up.</div>':''}${P.blocked?'':(page[v]||page['f-mine'])()}</main></div></div>`}
 function sendEntry(kind,data){const P=permOf(me),e={id:uid_(),at:new Date().toISOString(),kind,data,status:'pending'};const f=flagsOf(me,e);if(f.length){toast(f[0]);return}if(readOnly){toast('You can’t send entries yet');return}
 MYBOX=MYBOX||{entries:[]};const entries=[...(MYBOX.entries||[]),e];MYBOX={...MYBOX,entries};renderFamily();setStatus('Sending…');
