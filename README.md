@@ -3,7 +3,12 @@
 A household accounts and home management app for a joint family:
 ledger, bills and dues, chits and loans, payroll, family transfers,
 procurement, housekeeping schedule, meal plan, tasks, maintenance,
-reminders, reports, and a Liquid Glass design.
+reminders, reports, home items (warranties and service dates), a study
+planner, trip packing lists, a "How to use" guide, and Liquid Glass designs
+(Liquid, Ocean, Emerald, Sunset and Midnight Glass).
+
+The menu starts in a simple mode; every other section is under **More**,
+where you can tick sections back into the menu.
 
 ## Logins and access (Firebase)
 
