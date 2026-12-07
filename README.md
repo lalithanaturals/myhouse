@@ -33,3 +33,19 @@ device-only mode (saved in the browser, no logins).
 
 Open the folder in VS Code and ask Copilot about `index.html`.
 The app's logic is in the `<script id="appjs">` block near the end of the file.
+
+## Versions and the update popup
+
+The app shows its version (for example `Version 2.0.0 · 7 Dec 2026`) in the
+side menu and on the **How to use** page.
+
+Every few minutes, and whenever the app is reopened, it checks `version.json`.
+If that file has a higher version than the app that is open, people see a
+**"A new update is available"** popup with the notes and an **Update now** button.
+
+To release an update, change these two places in the same commit:
+
+1. `index.html` — `const APP_VERSION='2.0.1',APP_DATE='…'`
+2. `version.json` — the same `version`, the `date`, and a short list of `notes`
+
+Use 2.0.1 for small fixes, 2.1.0 for new features, 3.0.0 for big changes.
