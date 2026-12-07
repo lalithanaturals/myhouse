@@ -1,10 +1,10 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "date": "7 Dec 2026",
   "notes": [
-    "Lists & Categories: every category marked Credit or Debit",
-    "Rename any option by typing over it",
-    "Move options up and down with the arrows",
-    "Update button in the header when a new version is out"
+    "New Arcade Pop theme with bold retro illustrations",
+    "Credit / Debit choice in the Ledger",
+    "Drag options to reorder them in Lists & Categories",
+    "Built-in options can now be renamed and removed too"
   ]
 }
