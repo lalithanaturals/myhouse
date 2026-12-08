@@ -1,8 +1,7 @@
 {
-  "version": "2.6.0",
+  "version": "2.6.1",
   "date": "7 Dec 2026",
   "notes": [
-    "Family menu shows Add expense (Money Out) and Add receipt (Money In)",
-    "App icon, and the app can be installed on Mac, iPhone and Android"
+    "Your chosen theme now shows straight away while the app loads, instead of Liquid Glass first"
   ]
 }
