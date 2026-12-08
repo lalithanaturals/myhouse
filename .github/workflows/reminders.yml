@@ -1,0 +1,41 @@
+name: Daily reminders
+
+on:
+  schedule:
+    - cron: '30 2 * * *'   # every day at 8:00 AM India time
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Send again even if today was already sent'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        run: npm install --no-save --no-package-lock firebase-admin@12 nodemailer@6
+      - name: Send reminders
+        run: node scripts/send-reminders.js
+        env:
+          FORCE: ${{ inputs.force }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          WA_TOKEN: ${{ secrets.WA_TOKEN }}
+          WA_PHONE_ID: ${{ secrets.WA_PHONE_ID }}
+          WA_TEMPLATE: ${{ secrets.WA_TEMPLATE }}
+          WA_LANG: ${{ secrets.WA_LANG }}

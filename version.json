@@ -1,7 +1,12 @@
 {
-  "version": "2.9.1",
+  "version": "3.0.0",
   "date": "7 Dec 2026",
   "notes": [
-    "Check for updates button under the version number in the menu and on the More page"
+    "New Reminder Centre: what is due in the next 30 days, with WhatsApp, Email and Google Calendar buttons",
+    "Chits and loans get a due day, who pays, and reminders on/off",
+    "Bills & Dues and Reminders say who handles each one",
+    "WhatsApp numbers and emails for family and staff",
+    "Daily automatic email and WhatsApp reminders once set up",
+    "Check for updates button in the menu"
   ]
 }
