@@ -1,10 +1,7 @@
 {
-  "version": "2.9.0",
+  "version": "2.9.1",
   "date": "7 Dec 2026",
   "notes": [
-    "Customise any form: rename fields, hide fields, set values that fill in by themselves, add your own fields and dropdowns",
-    "Loans: EMI per month instead of interest %",
-    "Chits: type the instalment amount each month",
-    "Edit chit and loan details after adding them"
+    "Check for updates button under the version number in the menu and on the More page"
   ]
 }
