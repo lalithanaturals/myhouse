@@ -1,9 +1,10 @@
 {
-  "version": "3.0.1",
+  "version": "3.1.0",
   "date": "8 Dec 2026",
   "notes": [
-    "Go to top button on phones",
-    "Reminder Centre: what is due first, settings at the bottom, easier to read on phones",
-    "Version and Check for updates at the top on computers and tablets"
+    "Reminder Centre: Paid / Received / Done button on every item",
+    "Chits and loans: Mark paid buttons",
+    "Tasks: status for every task (Pending, In progress, On hold, Completed, plus your own), filter by status, sort by due date, status, person or name, and a list view",
+    "Go to top button on phones, version at the top on computers"
   ]
 }
