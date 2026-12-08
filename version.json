@@ -1,7 +1,8 @@
 {
-  "version": "2.6.1",
+  "version": "2.7.0",
   "date": "7 Dec 2026",
   "notes": [
-    "Your chosen theme now shows straight away while the app loads, instead of Liquid Glass first"
+    "New Fonts section in Design: Arcade, Retro Pixel, Playful, Soft Glass, Modern Glass, Rounded and Elegant",
+    "Each font shows which theme it suits best"
   ]
 }
