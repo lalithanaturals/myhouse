@@ -1,9 +1,10 @@
 {
-  "version": "2.8.0",
+  "version": "2.9.0",
   "date": "7 Dec 2026",
   "notes": [
-    "Chits: type the instalment amount each month, since it changes",
-    "Loans: EMI per month instead of interest %, with EMIs paid, left and history",
-    "Edit any chit or loan details after adding it"
+    "Customise any form: rename fields, hide fields, set values that fill in by themselves, add your own fields and dropdowns",
+    "Loans: EMI per month instead of interest %",
+    "Chits: type the instalment amount each month",
+    "Edit chit and loan details after adding them"
   ]
 }
