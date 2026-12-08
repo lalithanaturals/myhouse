@@ -3,6 +3,7 @@
   "date": "7 Dec 2026",
   "notes": [
     "Chits: type the instalment amount each month, since it changes",
-    "Chit cards show total paid, average, last instalment and a month-by-month history"
+    "Loans: EMI per month instead of interest %, with EMIs paid, left and history",
+    "Edit any chit or loan details after adding it"
   ]
 }
