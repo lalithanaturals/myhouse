@@ -1,10 +1,12 @@
 {
-  "version": "2.9.0",
+  "version": "3.0.0",
   "date": "7 Dec 2026",
   "notes": [
-    "Customise any form: rename fields, hide fields, set values that fill in by themselves, add your own fields and dropdowns",
-    "Loans: EMI per month instead of interest %",
-    "Chits: type the instalment amount each month",
-    "Edit chit and loan details after adding them"
+    "New Reminder Centre: what is due in the next 30 days, with WhatsApp, Email and Google Calendar buttons",
+    "Chits and loans get a due day, who pays, and reminders on/off",
+    "Bills & Dues and Reminders say who handles each one",
+    "WhatsApp numbers and emails for family and staff",
+    "Daily automatic email and WhatsApp reminders once set up",
+    "Check for updates button in the menu"
   ]
 }

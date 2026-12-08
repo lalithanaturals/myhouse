@@ -49,3 +49,30 @@ To release an update, change these two places in the same commit:
 2. `version.json` — the same `version`, the `date`, and a short list of `notes`
 
 Use 2.0.1 for small fixes, 2.1.0 for new features, 3.0.0 for big changes.
+
+## Reminders (WhatsApp, email and Google Calendar)
+
+The **Reminder Centre** in the app lists everything due in the next 30 days (chit instalments,
+loan EMIs, bills to pay, money to receive, reminders and tasks) with **WhatsApp**, **Email** and
+**Calendar** buttons. Give each chit and loan a *due day* and *who pays*, give bills and reminders a
+*who*, and add a WhatsApp number or email for each family member (Family) and staff member (Payroll).
+Every reminder also goes to the address in Reminder settings (kanthirava.b@gmail.com by default).
+
+### Automatic daily sending (8:00 AM India time)
+
+`.github/workflows/reminders.yml` runs `scripts/send-reminders.js` every morning. It does nothing
+until these secrets are added in **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Secret | Where to get it |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | Firebase console → Project settings → Service accounts → **Generate new private key**. Paste the whole downloaded file. |
+| `GMAIL_USER` | The Gmail address that sends the reminders, e.g. lalithanaturals@gmail.com |
+| `GMAIL_APP_PASSWORD` | That Google account → Security → turn on 2-Step Verification → **App passwords** → create one called “Household”. |
+| `WA_TOKEN`, `WA_PHONE_ID`, `WA_TEMPLATE` *(optional)* | WhatsApp Cloud API in Meta for Developers: a permanent access token, the sender phone-number ID, and the name of an approved message template whose body has one variable `{{1}}`. `WA_LANG` (default `en`) is the template language. |
+
+Then open **Actions → Daily reminders → Run workflow** once to test. The run log only shows counts,
+never names, amounts or contacts, because this repository is public. The result also appears in the
+app under Reminder Centre → Automatic sending.
+
+GitHub pauses scheduled jobs in a repository with no commits for 60 days and emails the owner;
+re-enable it from the Actions tab if that happens.
