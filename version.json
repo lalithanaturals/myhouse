@@ -1,10 +1,10 @@
 {
-  "version": "3.1.0",
-  "date": "8 Dec 2026",
+  "version": "3.2.0",
+  "date": "9 Dec 2026",
   "notes": [
+    "New Sari-Sari Fiesta theme: sky-blue poster look with a red awning, golden ironwork and cream ticket cards",
     "Reminder Centre: Paid / Received / Done button on every item",
     "Chits and loans: Mark paid buttons",
-    "Tasks: status for every task (Pending, In progress, On hold, Completed, plus your own), filter by status, sort by due date, status, person or name, and a list view",
-    "Go to top button on phones, version at the top on computers"
+    "Tasks: status for every task (Pending, In progress, On hold, Completed, plus your own), filter by status, sort by due date, status, person or name, and a list view"
   ]
 }
