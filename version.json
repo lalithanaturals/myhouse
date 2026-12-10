@@ -1,10 +1,11 @@
 {
-  "version": "3.2.0",
-  "date": "9 Dec 2026",
+  "version": "3.3.0",
+  "date": "10 Dec 2026",
   "notes": [
-    "New Sari-Sari Fiesta theme: sky-blue poster look with a red awning, golden ironwork and cream ticket cards",
-    "Reminder Centre: Paid / Received / Done button on every item",
-    "Chits and loans: Mark paid buttons",
-    "Tasks: status for every task (Pending, In progress, On hold, Completed, plus your own), filter by status, sort by due date, status, person or name, and a list view"
+    "New page: Who holds the money – cash in the locker, cash with each family member, hand over and return house cash",
+    "Locker check: type the cash counted and see if it matches, is short or has extra",
+    "New page: Businesses – monthly income, salaries and expenses for Lalitha Event Decors and Lalitha Naturals, rent due vs received",
+    "Every ledger entry now needs the name of who handled it; choose your name once under Entering as",
+    "New categories: Credit Card Bills, Loan EMI, Online Orders (with Amazon, Flipkart, Swiggy…) and Transport"
   ]
 }
