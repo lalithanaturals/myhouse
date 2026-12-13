@@ -5,7 +5,7 @@ ledger, bills and dues, chits and loans, payroll, family transfers,
 procurement, housekeeping schedule, meal plan, tasks, maintenance,
 reminders, reports, home items (warranties and service dates), a study
 planner, trip packing lists, a "How to use" guide, and Liquid Glass designs
-(Liquid, Ocean, Emerald, Sunset and Midnight Glass).
+(Liquid, Ocean, Emerald, Sunset and Midnight Glass) and Noir from the Salary Book.
 
 The menu starts in a simple mode; every other section is under **More**,
 where you can tick sections back into the menu.
