@@ -1,11 +1,11 @@
 {
-  "version": "3.5.0",
-  "date": "16 Dec 2026",
+  "version": "3.5.1",
+  "date": "17 Dec 2026",
   "notes": [
+    "← Back button at the top of every section",
+    "The side menu stays where you scrolled it when you open a section",
     "New Today page: today’s jobs, events, bills and menu, with a picture button for every section",
     "New Calendar with events, birthdays, tasks, bills and trips",
-    "Points & Rewards: give tasks points and let the family save up for rewards",
-    "Meal Plan can add a week’s ingredients to Groceries",
-    "Simpler pages: long forms stay closed until you tap them, and phones get buttons along the bottom. Turn this off under More"
+    "Points & Rewards: give tasks points and let the family save up for rewards"
   ]
 }
