@@ -369,6 +369,9 @@ button.backbtn{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;mi
 .snav .nsbody{margin-left:12px!important;padding-left:8px!important;border-left:2px solid color-mix(in srgb,var(--hink) 16%,transparent)!important}
 .snav .nbody a svg,.snav .nsbody a svg{width:17px;height:17px}
 @media(max-width:860px){.side.open .snav .open>.nbody{margin-left:12px;padding-left:8px}.side.open .snav .open>.nsbody{margin-left:12px}}
+.paydlg{width:min(560px,100%)}.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pgrid .pwide{grid-column:1/-1}.pgrid .f select,.pgrid .f input{width:100%}
+.pgrid .addo{display:none}.payinfo{display:block;margin-top:4px;font-size:12px;color:var(--mut);line-height:1.35;max-width:260px}
+@media(max-width:560px){.pgrid{grid-template-columns:minmax(0,1fr)}}
 .warnbox{border-left:4px solid var(--out)!important}
 .fbest{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--g)}
 :root[data-font] *{font-family:var(--fb),Arial,sans-serif}
@@ -754,6 +757,21 @@ const nameSel=(attrs,sel,blank='Choose…')=>`<select ${attrs}><option value="">
 const platSel=(hide)=>`<label class="f plat"${hide?' hidden':''}>Ordered on<select name="plat"><option value="">—</option>${opts(PLATS)}</select></label>`;
 const fromSel=()=>`<label class="f" style="flex-basis:200px">Money from / into<select name="from"><option value="">${LOCKER}</option><option value="hand">Handler’s cash in hand</option></select></label>`;
 const txX=d=>Object.assign({},d.from==='hand'?{from:'hand'}:{},d.plat&&d.cat===C.online?{plat:d.plat}:{});
+const payNote=d=>(d.acct&&d.acct.trim()?' · from '+d.acct.trim():'')+(d.utr&&d.utr.trim()?' · Ref '+d.utr.trim():'');
+const payX=d=>Object.assign({},d.from==='hand'?{from:'hand'}:{},d.acct&&d.acct.trim()?{acct:d.acct.trim()}:{},d.utr&&d.utr.trim()?{utr:d.utr.trim()}:{});
+const payInfo=id=>{const t=id&&S.txns.find(x=>x.id===id);if(!t)return'';const src=t.from==='hand'?(t.by?t.by+'’s own money':'own money')+(t.acct?' ('+t.acct+')':''):(t.acct||LOCKER);return `<small class="payinfo">${dFmt(t.date)} · ${esc(t.mode||'')}${t.by?' · by '+esc(t.by):''} · ${isIn(t)?'into':'from'} ${esc(src)}${t.utr?' · Ref '+esc(t.utr):''}</small>`};
+function openPay(kind,id){const o=kind==='sal'?stf(id):rec(id);if(!o)return;const inc=kind!=='sal'&&o.dir==='in',who=kind==='sal'?'':(o.who||'').trim(),def=S.members.some(m=>m.name===who)?who:meM();
+const d=$('#dlg');d.innerHTML=`<form class="card dlgc paydlg" data-form="${kind==='sal'?'paySal':'payRec'}"><h2>${inc?'Receive':'Pay'} · ${esc(kind==='sal'?'Salary – '+o.name:o.name)}</h2><p class="muted" style="margin:-4px 0 12px">${mName(ym)}${kind!=='sal'?' · '+esc(o.cat):''}</p><input type="hidden" name="id" value="${esc(id)}">
+<div class="pgrid"><label class="f">Amount (₹)<input type="number" name="amt" min="1" step="1" inputmode="numeric" value="${+o.amt||''}" required></label>
+<label class="f">${inc?'Received on':'Paid on'}<input type="date" name="date" value="${today}" max="${today}" required></label>
+<label class="f">How was it ${inc?'received':'paid'}${modeSel()}</label>
+<label class="f">${inc?'Received by':'Paid by'}${nameSel('name="by" required',def)}</label>
+<label class="f">${inc?'Money kept in':'Money taken from'}<select name="from"><option value="">${LOCKER} / house account</option><option value="hand">${inc?'Receiver keeps it (own money / cash in hand)':'Payer’s own money / cash in hand'}</option></select></label>
+<label class="f">Bank / card / UPI account <small class="muted">(optional)</small><input name="acct" list="payaccts" placeholder="e.g. SBI savings, HDFC card"></label>
+<label class="f pwide">Reference / UTR / note <small class="muted">(optional)</small><input name="utr" placeholder="e.g. UPI ref 4321…, cheque no."></label></div>
+<datalist id="payaccts">${[...new Set(S.txns.map(t=>t.acct).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+<div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="ghost" data-act="closeDlg">Cancel</button><button>${inc?'Record receipt':'Record payment'}</button></div></form>`;
+d.hidden=false;const ms=d.querySelector('select[name=mode]');if(ms&&o.mode)ms.value=o.mode;d.querySelector('input[name=amt]')?.focus()}
 const hasTxn=id=>!!id&&S.txns.some(t=>t.id===id);
 const addM=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return `${y}-${pad(m)}`};
 const dueIn=(r,m)=>+r.freq===1||((+m.slice(5)-r.start+120)%r.freq===0);
@@ -818,7 +836,7 @@ dues(){const rs=[...S.recur].sort((a,b)=>(a.dir>b.dir?-1:1)||a.day-b.day);return
 <label class="f">Frequency<select name="freq"><option value="1">Monthly</option><option value="3">Every 3 months</option><option value="6">Every 6 months</option><option value="12">Yearly</option></select></label>
 <label class="f">Who handles it<input name="who" list="ppl" placeholder="Family member"></label><label class="f">First due month<select name="start">${MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===now.getMonth()+1?' selected':''}>${m}</option>`).join('')}</select></label><button>Add</button></form>
 <table class="stack"><thead><tr><th>Name</th><th>Category</th><th>Frequency</th><th class="r">Due day</th><th class="r">Amount</th><th>Who</th><th>Status</th><th></th><th></th></tr></thead><tbody>
-${rs.map(r=>{const[c,l]=recState(r),open=dueIn(r,ym)&&c!=='paid';return `<tr><td data-l="Name">${ed('recur',r.id,'name',r.name,'Name')}</td>${td('Category',`${r.dir==='in'?'<span class="tag paid">Receipt</span> ':''}${esc(r.cat)}`)}${td('Frequency',{1:'Monthly',3:'Quarterly',6:'Every 6 months',12:'Yearly'}[r.freq]+(+r.freq!==1?' from '+MONTHS[r.start-1]:''))}<td data-l="Due day" class="r">${ed('recur',r.id,'day',r.day,'Due day','number')}</td><td data-l="Amount" class="r">${ed('recur',r.id,'amt',r.amt,'Amount','number')}</td><td data-l="Who">${ed('recur',r.id,'who',r.who||'','Who handles it','text')}</td>${td('Status',`<span class="tag ${c}">${l}</span>`)}<td data-l="">${open?payForm('payRec',r.id,r.amt,r.dir==='in'?'Receive':'Pay'):''}</td><td class="r"><button class="x" aria-label="Delete" data-act="del" data-id="recur:${r.id}">×</button></td></tr>`}).join('')}</tbody></table>
+${rs.map(r=>{const[c,l]=recState(r),open=dueIn(r,ym)&&c!=='paid';return `<tr><td data-l="Name">${ed('recur',r.id,'name',r.name,'Name')}</td>${td('Category',`${r.dir==='in'?'<span class="tag paid">Receipt</span> ':''}${esc(r.cat)}`)}${td('Frequency',{1:'Monthly',3:'Quarterly',6:'Every 6 months',12:'Yearly'}[r.freq]+(+r.freq!==1?' from '+MONTHS[r.start-1]:''))}<td data-l="Due day" class="r">${ed('recur',r.id,'day',r.day,'Due day','number')}</td><td data-l="Amount" class="r">${ed('recur',r.id,'amt',r.amt,'Amount','number')}</td><td data-l="Who">${ed('recur',r.id,'who',r.who||'','Who handles it','text')}</td>${td('Status',`<span class="tag ${c}">${l}</span>${c==='paid'?payInfo(r.paid?.[ym]):''}`)}<td data-l="">${open?`<button class="sm" data-act="payRec" data-id="${r.id}">${r.dir==='in'?'Receive…':'Pay…'}</button>`:''}</td><td class="r"><button class="x" aria-label="Delete" data-act="del" data-id="recur:${r.id}">×</button></td></tr>`}).join('')}</tbody></table>
 <p class="muted">Paying or receiving posts the entry to the Ledger. Property tax is set to fall due in April and October; change the first due month if yours differs. To reverse a payment, delete the ledger entry.</p></div>`},
 
 payroll(){return `<div class="card"><h2>Payroll · ${mName(ym)}</h2><form class="add" data-form="staff">
@@ -1005,9 +1023,9 @@ remind(d){commit(()=>S.reminders.push({id:uid(),name:d.name.trim(),type:d.type,d
 payRem(d){const r=S.reminders.find(x=>x.id===d.id);commit(()=>{addTxn('out',r.lcat||C.misc,d.amt,r.name,'',today,d.mode||C.cash);doneR(r)},'Paid and marked done',true)},
 txn(d){if(!d.by){toast('Choose who handled it');return}commit(()=>addTxn(d.type==='in'||d.type==='out'?d.type:(IN_CATS.includes(d.cat)?'in':'out'),d.cat,d.amt,d.note.trim(),d.by.trim(),d.date,d.mode,txX(d)),'Entry posted to ledger')},
 recur(d,days){commit(()=>S.recur.push({id:uid(),dir:d.dir,name:d.name.trim(),cat:d.cat,amt:+d.amt,day:+(d.day||(days&&days[0]))||1,freq:+d.freq,start:+d.start,paid:{},who:(d.who||'').trim(),startYm:ym}),'Added')},
-payRec(d){const r=rec(d.id);commit(()=>{r.paid=r.paid||{};r.paid[ym]=addTxn(r.dir,r.cat,d.amt,r.name+' — '+mName(ym),'',today,d.mode||C.cash,r.link?{ref:r.link}:{})},`${r.name} ${r.dir==='in'?'received':'paid'} — posted to ledger`,true)},
+payRec(d){const r=rec(d.id);if(!(+d.amt>0)){toast('Enter the amount');return}closeDlg();commit(()=>{r.paid=r.paid||{};r.paid[ym]=addTxn(r.dir,r.cat,d.amt,r.name+' — '+mName(ym)+payNote(d),d.by||'',d.date||today,d.mode||C.cash,Object.assign(r.link?{ref:r.link}:{},payX(d)))},`${r.name} ${r.dir==='in'?'received':'paid'}${d.by?' by '+d.by:''} — posted to ledger`,true)},
 staff(d){commit(()=>S.staff.push({id:uid(),name:d.name.trim(),role:d.role.trim(),amt:+d.amt,paid:{},phone:(d.phone||'').trim()}),'Employee added')},
-paySal(d){const s=stf(d.id);commit(()=>{s.paid=s.paid||{};s.paid[ym]=addTxn('out',C.sal,d.amt,`${s.name} — ${mName(ym)}`,'',today,d.mode||C.cash)},`Salary paid to ${s.name}`,true)},
+paySal(d){const s=stf(d.id);if(!(+d.amt>0)){toast('Enter the amount');return}closeDlg();commit(()=>{s.paid=s.paid||{};s.paid[ym]=addTxn('out',C.sal,d.amt,`${s.name} — ${mName(ym)}`+payNote(d),d.by||'',d.date||today,d.mode||C.cash,payX(d))},`Salary paid to ${s.name}${d.by?' by '+d.by:''}`,true)},
 transfer(d){if(d.frm===d.to){toast('Choose two different parties');return}const x={frm:d.frm,to:d.to},note=d.note.trim();
 if(d.kind==='hand'){const by=d.frm===HF?d.to:d.frm,cat=d.to===HF?C.ret:d.frm===HF?C.hand:C.itr;commit(()=>addTxn('tr',cat,d.amt,`${d.frm===HF?LOCKER:d.frm} → ${d.to===HF?LOCKER:d.to}${note?': '+note:''}`,by,d.date||today,d.mode,{...x,hand:1}),d.to===HF?'Cash returned to the locker':'Cash handover recorded',true);return}
 commit(()=>{if(d.frm===HF)addTxn('out',C.fout,d.amt,`To ${d.to}${note?': '+note:''}`,d.to,d.date||today,d.mode,x);else if(d.to===HF)addTxn('in',C.fin,d.amt,`From ${d.frm}${note?': '+note:''}`,d.frm,d.date||today,d.mode,x);else addTxn('tr',C.itr,d.amt,`${d.frm} → ${d.to}${note?': '+note:''}`,d.frm,d.date||today,d.mode,x)},'Transfer recorded',true)},
@@ -1024,8 +1042,8 @@ addOpt(k,b){openDlg(k,b)},
 closeDlg(){closeDlg();dlgO=null},
 rmOpt(x){const[k,i]=x.split('|');commit(()=>S.opts[k].splice(+i,1),'Option removed',true)},
 doneRem(id){const r=S.reminders.find(x=>x.id===id);commit(()=>doneR(r),r.repeat&&r.repeat!=='none'?'Moved to next date':'Reminder completed',true)},
-payRec(id){F.payRec({id,amt:rec(id).amt})},
-paySal(id){F.paySal({id,amt:stf(id).amt})},
+payRec(id){openPay('rec',id)},
+paySal(id){openPay('sal',id)},
 del(key){const[k,id]=key.split(':');commit(()=>S[k]=S[k].filter(x=>x.id!==id),'Deleted',true)},
 next(id){const w=S.work.find(x=>x.id===id);commit(()=>{w.status=w.status==='todo'?'doing':w.status==='doing'?'done':'todo';tick('tasks',w.id,w.status)})},
 week(id){mWeek=+id;render()},
@@ -1125,7 +1143,7 @@ const apprBanner=()=>{if(role!=='admin')return '';const pa=pendingAll();if(!pa.l
 const maintPending=()=>{if(role!=='admin')return '';const pa=pendingAll().filter(([u,e])=>e.kind==='maint');if(!pa.length)return '';return `<div class="card" style="margin-bottom:16px"><h2>Requests from family · waiting for approval</h2><ul class="list">${pa.map(([u,e])=>`<li><span class="grow"><b>${esc(e.data?.item)}</b> <span class="muted">· ${esc(e.data?.asset||'')} · from ${esc(uName(u))} · ${dFmt((e.at||'').slice(0,10))}</span></span><button class="sm" data-act="approve" data-id="${esc(u)}|${esc(e.id)}">Approve</button><button class="sm ghost" data-act="reject" data-id="${esc(u)}|${esc(e.id)}">Reject</button></li>`).join('')}</ul><p class="muted">Approving adds it to the Maintenance log below.</p></div>`};
 A.goAppr=()=>{location.hash='approvals'};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='3.8.3',APP_DATE='17 Dec 2026';
+const APP_VERSION='3.9.0',APP_DATE='17 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
