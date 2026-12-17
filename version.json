@@ -1,10 +1,9 @@
 {
-  "version": "3.16.0",
+  "version": "3.17.0",
   "date": "17 Dec 2026",
   "notes": [
-    "Design page: ✎ Edit themes — hide the designs you don't want, bring them back any time",
-    "More animation: sections, tiles, rows and cards glide in when you open a page",
-    "Hover effects on buttons, tiles, rows, designs and the side menu",
-    "A soft ripple when you tap buttons and tiles"
+    "Groceries: ＋ Add item button on every category",
+    "Your Groceries stock checklist (Groceries, Dry fruits, Spices) can be added in one tap",
+    "Checklist items are monthly and marked in stock — untick one when it runs out"
   ]
 }
