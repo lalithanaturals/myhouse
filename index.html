@@ -642,7 +642,7 @@ const HOUSE=`<svg class="hh" viewBox="0 0 160 140" aria-hidden="true">
 const GLOGO='<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 function overlay(msg){let o=document.getElementById('signin');if(!o){const st=document.createElement('style');st.textContent=css;document.head.append(st);o=document.createElement('div');o.id='signin';document.body.append(o)}
 o.className='';o.innerHTML=`<div class="box">${HOUSE}<h1>Welcome to <span>My Home</span></h1><p>Household Accounts for our family.</p><button id="gsi" type="button">${GLOGO}<span>Sign in with Google</span></button><div class="err" role="alert">${msg||''}</div></div>`;
-document.getElementById('gsi').onclick=signIn}
+document.getElementById('gsi').onclick=()=>(window.__hhSignIn||signIn)()}
 function hideOverlay(){document.getElementById('signin')?.remove()}
 function enterHome(name){let o=document.getElementById('signin');if(!o){overlay();o=document.getElementById('signin')}
 const first=(name||'').split(' ')[0];const box=o.querySelector('.box');
@@ -652,6 +652,151 @@ const t0=Date.now(),msgs=[[700,'Getting your accounts ready',65],[1700,'Almost t
 msgs.forEach(([t,m,w])=>setTimeout(()=>{const e=document.getElementById('enmsg'),b=document.getElementById('enbar');if(e&&!o.classList.contains('inside'))e.firstChild.textContent=m;if(b)b.style.width=w+'%'},t));
 const done=()=>{const b=document.getElementById('enbar');if(b)b.style.width='100%';setTimeout(()=>{o.classList.add('inside');setTimeout(()=>o.remove(),950)},250)};
 const wait=()=>{const ready=document.querySelector('#root .app'),el=Date.now()-t0;if((ready&&el>1500)||el>9000)done();else setTimeout(wait,150)};wait()}
+/* ================= Own homes in each person's Google Drive =================
+   People who are not part of the Lalitha home keep their home in their own Google Drive.
+   Two files per home: "accounts" (money – owner and admins only) and "home" (shared with family). */
+const GID='812325252955-8p95lonbemj11bv297jnarjiieicoelk.apps.googleusercontent.com',GPROJ='812325252955';
+const PICKER_KEY='';
+const DSCOPE='https://www.googleapis.com/auth/drive.file',GSC='openid email profile '+DSCOPE;
+const DAPI='https://www.googleapis.com/drive/v3',DUP='https://www.googleapis.com/upload/drive/v3';
+const APP_URL=location.origin+location.pathname;
+const DRV={tok:'',exp:0,email:'',name:'',files:{},subs:[],poll:null,meta:{},homeFile:null,needTap:false};
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const ssG=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssS=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+const escH=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loadJS=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){const t=setInterval(()=>{if(src.includes('gsi')?window.google?.accounts?.oauth2:window.gapi){clearInterval(t);ok()}},50);setTimeout(()=>{clearInterval(t);no(new Error('load'))},15000);return}const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.append(s)});
+const tokOK=()=>DRV.tok&&Date.now()<DRV.exp-60000;
+function keepTok(t,exp){DRV.tok=t;DRV.exp=exp;ssS('hh-dtok',JSON.stringify({t,exp}))}
+{const k=ssG('hh-dtok');if(k)try{const o=JSON.parse(k);if(o.exp>Date.now()+60000){DRV.tok=o.t;DRV.exp=o.exp}}catch(e){}}
+let tokCb=null,tokClient=null;
+async function gisToken(hint,select){await loadJS('https://accounts.google.com/gsi/client');
+ return new Promise((ok,no)=>{tokCb={ok,no};tokClient=google.accounts.oauth2.initTokenClient({client_id:GID,scope:GSC,...(hint?{login_hint:hint}:{}),prompt:select?'select_account':'',
+  callback:r=>{const c=tokCb;tokCb=null;if(r&&r.access_token&&google.accounts.oauth2.hasGrantedAllScopes(r,DSCOPE)){keepTok(r.access_token,Date.now()+(+r.expires_in||3500)*1000);c&&c.ok(r)}else c&&c.no(new Error(r&&r.error||'scope'))},
+  error_callback:e=>{const c=tokCb;tokCb=null;c&&c.no(new Error(e&&e.type||'popup'))}});tokClient.requestAccessToken()})}
+async function gf(url,opt={},raw){if(!tokOK()){needTap();throw{code:'unavailable',message:'Google Drive needs a tap'}}
+ const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+DRV.tok}});
+ if(r.status===401){DRV.exp=0;ssS('hh-dtok',null);needTap();throw{code:'unavailable',message:'signed out'}}
+ if(!r.ok){let m='';try{m=await r.text()}catch(e){}throw{code:r.status===403||r.status===404?'invalid_argument':r.status===429?'quota_exceeded':'unavailable',status:r.status,message:m}}
+ return raw?r:r.status===204?null:r.json()}
+const dGet=(id,f)=>gf(`${DAPI}/files/${id}?fields=${encodeURIComponent(f||'id,name,version,appProperties,owners(emailAddress,displayName),capabilities(canEdit,canShare)')}&supportsAllDrives=true`);
+const dRead=async id=>{const r=await gf(`${DAPI}/files/${id}?alt=media&supportsAllDrives=true`,{},true);const t=await r.text();try{return JSON.parse(t||'{}')}catch(e){return{}}};
+async function dCreate(name,body,props,parent){const meta={name,mimeType:'application/json',appProperties:props||{},...(parent?{parents:[parent]}:{})};
+ const b='hh'+Math.random().toString(36).slice(2),data=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(body)}\r\n--${b}--`;
+ return gf(`${DUP}/files?uploadType=multipart&fields=id,name,version,appProperties`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:data})}
+const dWrite=(id,body)=>gf(`${DUP}/files/${id}?uploadType=media&fields=id,version&supportsAllDrives=true`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const dProps=(id,props)=>gf(`${DAPI}/files/${id}?fields=id,appProperties`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:props})});
+const dFolder=name=>gf(`${DAPI}/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder'})});
+const dHomes=async()=>(await gf(`${DAPI}/files?q=${encodeURIComponent("appProperties has { key='hh' and value='home' } and trashed=false")}&fields=files(id,name,appProperties,owners(emailAddress,displayName))&pageSize=50&includeItemsFromAllDrives=true&supportsAllDrives=true`)).files||[];
+/* --- tap to reconnect when the hour-long Google token runs out --- */
+function needTap(){if(DRV.needTap)return;DRV.needTap=true;let b=document.getElementById('dtap');if(!b){b=document.createElement('div');b.id='dtap';b.innerHTML=`<span>Tap to reconnect Google Drive so your changes keep saving</span><button type="button">Reconnect</button>`;document.body.append(b);
+ const st=document.createElement('style');st.textContent=`#dtap{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:#21171a;color:#fff;padding:10px 12px 10px 16px;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.3);font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:calc(100% - 24px)}#dtap button{background:#fff;color:#21171a;border:0;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;white-space:nowrap}`;document.head.append(st);
+ b.querySelector('button').onclick=async()=>{try{await gisToken(DRV.email);DRV.needTap=false;b.remove();for(const k in DRV.files)flush(k);pollNow()}catch(e){}}}}
+/* --- documents kept inside the two files --- */
+const fileOf=p=>p.startsWith('books/')||p.startsWith('locks/')?'books':'home';
+const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+async function loadFile(k){const F=DRV.files[k];if(!F||!F.id)throw{code:'invalid_argument'};const m=await dGet(F.id,'id,version');const body=await dRead(F.id);F.docs=body.docs||{};F.ver=m.version;F.ok=true;return F}
+function flush(k){const F=DRV.files[k];if(!F)return Promise.resolve();clearTimeout(F.t);return new Promise((ok,no)=>{F.waiters=F.waiters||[];F.waiters.push({ok,no});F.t=setTimeout(()=>doFlush(k),350)})}
+async function doFlush(k){const F=DRV.files[k];if(F.busy){F.t=setTimeout(()=>doFlush(k),300);return}const ws=F.waiters||[];F.waiters=[];if(!F.dirty||!F.dirty.size){ws.forEach(w=>w.ok());return}
+ F.busy=true;const dirty=new Map([...F.dirty].map(p=>[p,clone(F.docs[p])]));F.dirty=new Set();
+ try{const m=await dGet(F.id,'id,version');let base=F.docs;if(String(m.version)!==String(F.ver)){const body=await dRead(F.id);base=body.docs||{};const changed=diffDocs(F.docs,base,dirty);for(const[p,v]of dirty){if(v===undefined)delete base[p];else base[p]=v}F.docs=base;notify(changed)}
+  const r=await dWrite(F.id,{app:'Household Accounts',v:1,saved:new Date().toISOString(),by:DRV.email,docs:F.docs});F.ver=r.version;ws.forEach(w=>w.ok())}
+ catch(e){for(const[p]of dirty)F.dirty.add(p);ws.forEach(w=>w.no(e))}finally{F.busy=false}}
+function diffDocs(mine,theirs,skip){const ch=new Set();for(const p of new Set([...Object.keys(mine),...Object.keys(theirs)]))if(!skip.has(p)&&JSON.stringify(mine[p])!==JSON.stringify(theirs[p]))ch.add(p);return ch}
+const snapOf=(F,p)=>{const v=F&&F.docs?F.docs[p]:undefined,id=p.split('/').pop();return{id,exists:v!==undefined,data:()=>clone(v),metadata:{fromCache:false,hasPendingWrites:false}}};
+const colOf=(F,c)=>{const pre=c+'/',docs=Object.keys(F&&F.docs||{}).filter(p=>p.startsWith(pre)&&!p.slice(pre.length).includes('/')).sort().map(p=>snapOf(F,p));return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}}};
+function notify(paths){if(!paths.size)return;for(const s of DRV.subs){const F=DRV.files[fileOf(s.path)];if(!F||!F.ok)continue;if(s.col){if([...paths].some(p=>p.startsWith(s.path+'/')))s.cb(colOf(F,s.path))}else if(paths.has(s.path))s.cb(snapOf(F,s.path))}}
+async function pollNow(){if(document.hidden||!tokOK())return;for(const k in DRV.files){const F=DRV.files[k];if(!F.ok||F.busy||(F.dirty&&F.dirty.size))continue;try{const m=await dGet(F.id,'id,version');if(String(m.version)!==String(F.ver)){const body=await dRead(F.id),nd=body.docs||{};const ch=diffDocs(F.docs,nd,new Set());F.docs=nd;F.ver=m.version;notify(ch)}}catch(e){}}}
+const ready=k=>DRV.files[k]&&DRV.files[k].ok;
+const dDoc=p=>({id:p.split('/').pop(),path:p,
+ get:async()=>{const k=fileOf(p);if(!ready(k))return{id:p.split('/').pop(),exists:false,data:()=>undefined,metadata:{fromCache:false,hasPendingWrites:false}};return snapOf(DRV.files[k],p)},
+ set:async d=>{const k=fileOf(p);if(!ready(k))throw{code:'invalid_argument'};const F=DRV.files[k];F.docs[p]=clone(d);(F.dirty=F.dirty||new Set()).add(p);await flush(k)},
+ update:async d=>{const k=fileOf(p);if(!ready(k))throw{code:'invalid_argument'};const F=DRV.files[k];F.docs[p]=Object.assign(F.docs[p]||{},clone(d));(F.dirty=F.dirty||new Set()).add(p);await flush(k)},
+ delete:async()=>{const k=fileOf(p);if(!ready(k))throw{code:'invalid_argument'};const F=DRV.files[k];delete F.docs[p];(F.dirty=F.dirty||new Set()).add(p);await flush(k)},
+ acquire:async o=>({acquired:true,holder:o&&o.holder,expiresAt:new Date(Date.now()+30000).toISOString()}),
+ onSnapshot:(cb,err)=>{const k=fileOf(p);if(!ready(k)){setTimeout(()=>err&&err({code:'invalid_argument'}),0);return()=>{}}const s={path:p,cb};DRV.subs.push(s);setTimeout(()=>cb(snapOf(DRV.files[k],p)),0);return()=>{DRV.subs=DRV.subs.filter(x=>x!==s)}},
+ collection:c=>dCol(p+'/'+c)});
+const dCol=c=>({path:c,doc:id=>dDoc(c+'/'+id),get:async()=>{const k=fileOf(c+'/x');return colOf(ready(k)?DRV.files[k]:null,c)},
+ onSnapshot:(cb,err)=>{const k=fileOf(c+'/x');if(!ready(k)){setTimeout(()=>err&&err({code:'invalid_argument'}),0);return()=>{}}const s={path:c,col:true,cb};DRV.subs.push(s);setTimeout(()=>cb(colOf(DRV.files[k],c)),0);return()=>{DRV.subs=DRV.subs.filter(x=>x!==s)}}});
+const DDB={doc:dDoc,collection:dCol};
+/* --- sharing: Drive permissions follow the app's own list of people --- */
+async function syncShare(acc){const meta=DRV.meta,H=DRV.files.home,B=DRV.files.books;if(!H||!B||!B.ok)return;
+ const owner=(meta.owner||'').toLowerCase(),admins=new Set((meta.admins||[]).map(e=>e.toLowerCase()));admins.delete(owner);
+ const fam=new Set(Object.keys(acc&&acc.users||{}).filter(e=>e.includes('@')&&!acc.users[e].blocked).map(e=>e.toLowerCase()));for(const a of admins)fam.add(a);fam.delete(owner);
+ const want={[H.id]:fam,[B.id]:admins};
+ for(const id of [H.id,B.id]){let cur=[];try{cur=(await gf(`${DAPI}/files/${id}/permissions?fields=permissions(id,emailAddress,role,type)&supportsAllDrives=true`)).permissions||[]}catch(e){continue}
+  const have=new Map(cur.filter(p=>p.type==='user'&&p.role!=='owner').map(p=>[(p.emailAddress||'').toLowerCase(),p.id]));
+  for(const em of want[id])if(!have.has(em)){try{await gf(`${DAPI}/files/${id}/permissions?sendNotificationEmail=${id===H.id?'true':'false'}&emailMessage=${encodeURIComponent(`${DRV.name||DRV.email} added you to "${meta.name||'our home'}" in Household Accounts. Open it here and sign in with this Google account: ${inviteLink()}`)}&supportsAllDrives=true`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'writer',emailAddress:em})})}catch(e){console.warn('share',em,e)}}
+  for(const[em,pid]of have)if(!want[id].has(em)){try{await gf(`${DAPI}/files/${id}/permissions/${pid}?supportsAllDrives=true`,{method:'DELETE'})}catch(e){}}}}
+const inviteLink=()=>`${APP_URL}?join=${DRV.files.home?.id||''}.${DRV.files.books?.id||''}`;
+async function setRole(em,r){em=(em||'').toLowerCase();const m=DRV.meta;m.admins=(m.admins||[]).filter(x=>x!==em);if(r==='admin')m.admins.push(em);await dDoc('shared/meta').set(m);DRV.meta=m;try{const a=DRV.files.home.docs['shared/access'];await syncShare(a)}catch(e){}}
+/* --- the screens before the app opens --- */
+function screen(html){overlay();const o=document.getElementById('signin');o.querySelector('.box').innerHTML=HOUSE+html;return o}
+const first=n=>escH((n||'').split(' ')[0]);
+function driveWelcome(name,email){DRV.email=email||DRV.email;const o=screen(`<h1>Welcome${name?', <span>'+first(name)+'</span>':''}</h1><p>You'll get your own home here. Everything is saved in your own Google Drive. Nobody else can see it unless you add them.</p><button id="gsi" type="button">${GLOGO}<span>Continue with Google Drive</span></button><div class="err" role="alert"></div>`);
+ o.querySelector('#gsi').onclick=()=>driveSignIn(email)}
+async function driveSignIn(hint,select){const g=document.getElementById('gsi');if(g){g.disabled=true;g.innerHTML='<span class="sp"></span><span>Opening Google…</span>'}
+ try{await gisToken(hint,select);await startDrive(true)}catch(e){console.warn(e);const er=document.querySelector('#signin .err');if(g){g.disabled=false;g.innerHTML=GLOGO+'<span>Sign in with Google</span>'}if(er)er.textContent=/scope/.test(e&&e.message)?'Please tick the box that lets Household Accounts use its own files in your Google Drive.':/popup/.test(e&&e.message)?'The Google window was closed or blocked. Please try again.':'Could not reach Google. Please try again.'}}
+async function startDrive(fresh){
+ const ui=await gf('https://www.googleapis.com/oauth2/v3/userinfo').catch(()=>null);if(!ui||!ui.email){overlay('Could not read your Google account. Please try again.');return}
+ DRV.email=ui.email.toLowerCase();DRV.name=ui.name||'';lsS('hh-mode','drive');lsS('hh-email',DRV.email);
+ if(ADMINS.includes(DRV.email)){lsS('hh-mode',null);ssS('hh-dtok',null);overlay('This account belongs to the Lalitha home. Tap Sign in with Google once more.');return}
+ const q=new URLSearchParams(location.search),join=q.get('join');
+ let homes=[];try{homes=await dHomes()}catch(e){overlay('Could not open Google Drive. Please try again.');return}
+ if(join){const[hid,bid]=join.split('.');const h=homes.find(x=>x.id===hid);if(h){cleanUrl();lsS('hh-home:'+DRV.email,hid);return openHome(h,fresh)}return joinScreen(hid,bid)}
+ const saved=lsG('hh-home:'+DRV.email),pick=homes.find(h=>h.id===saved)||(homes.length===1?homes[0]:null);
+ if(pick)return openHome(pick,fresh);if(homes.length>1)return chooseScreen(homes);return createScreen()}
+const cleanUrl=()=>{try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}};
+function chooseScreen(homes){const o=screen(`<h1>Choose a <span>home</span></h1><p>Your Google account is part of more than one home.</p><div class="hlist">${homes.map(h=>`<button type="button" class="hbtn" data-id="${escH(h.id)}"><b>${escH(h.appProperties?.homeName||h.name)}</b><small>${escH(h.owners?.[0]?.displayName||h.owners?.[0]?.emailAddress||'')}</small></button>`).join('')}</div><button type="button" class="lnk" id="newh">＋ Create a new home</button>`);
+ o.querySelectorAll('.hbtn').forEach(b=>b.onclick=()=>{const h=homes.find(x=>x.id===b.dataset.id);lsS('hh-home:'+DRV.email,h.id);openHome(h,true)});o.querySelector('#newh').onclick=createScreen}
+function createScreen(){const o=screen(`<h1>Create your <span>home</span></h1><p>You'll be the owner. Later you can add family members and choose who is an admin.</p><label class="hf">Home name<input id="hname" maxlength="60" value="${first(DRV.name)?first(DRV.name)+'’s Home':'My Home'}"></label><button id="gsi" type="button"><span>Create my home</span></button><div class="err" role="alert"></div><p class="note">Invited to someone else's home? Open the link from their invitation email.</p><button type="button" class="lnk" id="other">Use a different Google account</button>`);
+ o.querySelector('#other').onclick=()=>{lsS('hh-email',null);ssS('hh-dtok',null);DRV.tok='';driveSignIn('',true)};
+ o.querySelector('#gsi').onclick=async()=>{const g=o.querySelector('#gsi'),name=(o.querySelector('#hname').value||'').trim()||'My Home';g.disabled=true;g.innerHTML='<span class="sp"></span><span>Setting up your home…</span>';
+  try{const fo=await dFolder('Household Accounts – '+name).catch(()=>null),pid=fo&&fo.id;
+   const B=await dCreate(`${name} – accounts (Household Accounts).json`,{app:'Household Accounts',v:1,docs:{}},{hh:'books',homeName:name},pid);
+   const meta={owner:DRV.email,ownerName:DRV.name,admins:[DRV.email],name,created:new Date().toISOString()};
+   const H=await dCreate(`${name} – home (Household Accounts).json`,{app:'Household Accounts',v:1,docs:{'shared/meta':meta}},{hh:'home',books:B.id,homeName:name},pid);
+   await dProps(B.id,{hh:'books',home:H.id,homeName:name}).catch(()=>{});lsS('hh-home:'+DRV.email,H.id);
+   await openHome({id:H.id,name:H.name,appProperties:{hh:'home',books:B.id,homeName:name},owners:[{emailAddress:DRV.email,displayName:DRV.name}]},true,{name,ownerName:DRV.name})}
+  catch(e){console.warn(e);g.disabled=false;g.innerHTML='<span>Create my home</span>';o.querySelector('.err').textContent='Could not create the files in your Google Drive. Please try again.'}}}
+function joinScreen(hid,bid){const o=screen(`<h1>You're <span>invited</span></h1><p>Someone added you to their home. Tap below, then choose <b>Select</b> in the Google Drive window to open it.</p><button id="gsi" type="button">${GLOGO}<span>Open the shared home</span></button><div class="err" role="alert"></div><button type="button" class="lnk" id="mine">No thanks, create my own home</button>`);
+ o.querySelector('#mine').onclick=()=>{cleanUrl();createScreen()};
+ o.querySelector('#gsi').onclick=async()=>{const er=o.querySelector('.err');try{const ok=await pickFiles([hid,bid].filter(Boolean));if(!ok)return;const homes=await dHomes(),h=homes.find(x=>x.id===hid);if(!h){er.textContent='That home was not shared with '+DRV.email+'. Ask the owner to add this email on Users & Access.';return}cleanUrl();lsS('hh-home:'+DRV.email,hid);openHome(h,true)}catch(e){er.textContent=e&&e.message||'Could not open it. Please try again.'}}}
+async function pickFiles(ids){if(!PICKER_KEY)throw new Error('Joining a shared home needs one more setup step by the app owner (Picker key).');
+ await loadJS('https://apis.google.com/js/api.js');await new Promise(ok=>gapi.load('picker',ok));
+ return new Promise(ok=>{const view=new google.picker.DocsView(google.picker.ViewId.DOCS).setFileIds(ids.join(',')).setMode(google.picker.DocsViewMode.LIST);
+  const p=new google.picker.PickerBuilder().setAppId(GPROJ).setOAuthToken(DRV.tok).setDeveloperKey(PICKER_KEY).addView(view).enableFeature(google.picker.Feature.MULTISELECT_ENABLED).setTitle('Select the shared home files').setCallback(d=>{if(d.action===google.picker.Action.PICKED)ok(true);else if(d.action===google.picker.Action.CANCEL)ok(false)}).build();p.setVisible(true)})}
+async function openHome(h,fresh,newHome){
+ const bid=h.appProperties&&h.appProperties.books;DRV.homeFile=h;DRV.files={home:{id:h.id},books:{id:bid}};
+ try{await loadFile('home')}catch(e){overlay('Could not open this home. It may have been removed or unshared.');lsS('hh-home:'+DRV.email,null);return}
+ DRV.meta=DRV.files.home.docs['shared/meta']||{};
+ const owner=(h.owners&&h.owners[0]&&h.owners[0].emailAddress||DRV.meta.owner||'').toLowerCase();
+ let admin=owner===DRV.email||(DRV.meta.admins||[]).includes(DRV.email);
+ if(admin&&bid){try{await loadFile('books')}catch(e){
+   if(e&&e.status===404&&owner!==DRV.email){const o=screen(`<h1>One more <span>tap</span></h1><p>You're an admin of ${escH(DRV.meta.name||'this home')}. Open its accounts file once so this app can use it.</p><button id="gsi" type="button">${GLOGO}<span>Open the accounts</span></button><div class="err" role="alert"></div><button type="button" class="lnk" id="skip">Continue as family for now</button>`);
+    return new Promise(res=>{o.querySelector('#skip').onclick=()=>{DRV.files.books.ok=false;finish(false,fresh,newHome,h);res()};
+     o.querySelector('#gsi').onclick=async()=>{try{if(await pickFiles([bid])){await loadFile('books');finish(true,fresh,newHome,h);res()}}catch(err){o.querySelector('.err').textContent=err&&err.message||'Could not open it.'}}})}
+   admin=false}}
+ finish(admin,fresh,newHome,h)}
+function finish(admin,fresh,newHome,h){
+ const owner=(h.owners&&h.owners[0]&&h.owners[0].emailAddress||DRV.meta.owner||'').toLowerCase();
+ if(fresh)enterHome(DRV.name);else hideOverlay();
+ clearInterval(DRV.poll);DRV.poll=setInterval(pollNow,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollNow()});
+ window.fbSignOut=async()=>{lsS('hh-mode',null);lsS('hh-email',null);ssS('hh-dtok',null);try{google.accounts.oauth2.revoke(DRV.tok,()=>{})}catch(e){}location.reload()};
+ const me=DRV.email;
+ window.claude={firebase:true,drive:{owner,isOwner:owner===me,name:DRV.meta.name||h.appProperties?.homeName||'',meta:()=>DRV.meta,invite:inviteLink,setRole,syncShare,newHome:newHome||null,switchHome:()=>{lsS('hh-home:'+me,null);location.reload()}},
+  admins:[...new Set([owner,...(DRV.meta.admins||[])].filter(Boolean))],who:{name:DRV.name,email:me},
+  use:async n=>n==='db'?DDB:n==='user'?{id:async()=>me,canEdit:async()=>admin,isOwner:async()=>admin,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:''}]))}:null};
+ resolveReady&&resolveReady();resolveReady=null}
+const dcss=document.createElement('style');dcss.textContent=`#signin .hlist{display:grid;gap:10px;margin:0 0 14px}#signin .hbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:14px;border:1px solid rgba(0,0,0,.08);background:#fff;cursor:pointer;font:inherit;text-align:left;box-shadow:0 6px 16px rgba(107,29,54,.12)}#signin .hbtn small{color:#7a666c}
+#signin .lnk{margin-top:14px;background:none!important;border:0!important;box-shadow:none!important;color:#6b1d36!important;font:600 14px inherit;text-decoration:underline;cursor:pointer;padding:6px!important}#signin .note{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#signin .hf{display:block;text-align:left;font-size:13px;font-weight:600;color:#5d4a50;margin:0 0 16px}#signin .hf input{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,0,0,.15);font:16px inherit;background:#fff;box-sizing:border-box}`;
+document.head.append(dcss);
+/* Boot: a person who uses their own home on this device goes straight to Google Drive */
+if(lsG('hh-mode')==='drive'){const em=lsG('hh-email')||'';DRV.email=em;window.__hhSignIn=()=>driveSignIn(lsG('hh-email')||'',!lsG('hh-email'));
+ if(tokOK()){startDrive(false).catch(()=>overlay('Could not reach Google Drive. Please try again.'));}
+ else{overlay();const g=document.getElementById('gsi');g.onclick=()=>driveSignIn(em,!em)}
+ return}
+
 if(!firebaseConfig){window.claudeReady=null;return}
 if(!window.firebase){overlay('Could not load Google sign-in. Check your internet connection and refresh.');document.getElementById('gsi').onclick=()=>location.reload();return}
 firebase.initializeApp(firebaseConfig);
@@ -679,8 +824,11 @@ const docRef=p=>{const r=fs.doc(p);return{id:r.id,path:p,
 const colRef=p=>({path:p,doc:id=>docRef(p+'/'+id),get:async()=>wrapQ(await fs.collection(p).get()),onSnapshot:(n,err)=>fs.collection(p).onSnapshot(q=>n(wrapQ(q)),e=>err&&err(code(e)))});
 const DB={doc:docRef,collection:colRef};
 auth.getRedirectResult().catch(()=>{});
-auth.onAuthStateChanged(u=>{if(!u){overlay();return}
+auth.onAuthStateChanged(async u=>{if(!u){overlay();return}
  me=(u.email||'').toLowerCase();
+ if(!ADMINS.includes(me)){let fam=false;try{await fs.doc('shared/access').get();fam=true}catch(e){fam=e&&e.code&&e.code!=='permission-denied'}
+  if(!fam){const nm=u.displayName||'';try{await u.delete()}catch(e){try{await auth.signOut()}catch(_){}}
+   lsS('hh-mode','drive');lsS('hh-email',me);window.__hhSignIn=()=>driveSignIn(me);try{sessionStorage.removeItem('hh-signing')}catch(_){}driveWelcome(nm,me);return}}
  let fresh=!!document.getElementById('signin');try{if(sessionStorage.getItem('hh-signing')){fresh=true;sessionStorage.removeItem('hh-signing')}}catch(e){}
  if(fresh)enterHome(u.displayName);else hideOverlay();
  const isAdmin=ADMINS.includes(me);
@@ -978,7 +1126,7 @@ const menuBtn=(label,n)=>`<button class="mbtn" data-act="menu" aria-expanded="fa
 function render(){const openD=[...document.querySelectorAll('details[data-k][open]')].map(d=>d.dataset.k),sy=scrollY;_render();if(openD.length){openD.forEach(k=>{const d=document.querySelector(`details[data-k="${CSS.escape(k)}"]`);if(d)d.open=true});scrollTo(0,sy)}}
 function _render(){if(role==='family'){renderFamily();return}applyDesign();syncOpts();if(role==='loading'||role==='admin'&&!(gotMain&&gotTx)){$('#root').innerHTML=`<div class="loading"><b>Household Accounts</b><span>${esc(status||'Loading…')}</span></div>`;return}if(role==='none'){$('#root').innerHTML='<div class="loading"><b>Household Accounts</b><span>Please sign in to Claude to use this app.</span></div>';return}if(MIGR&&role==='admin'&&!readOnly){MIGR=false;queue()}const TB=TABS.filter(t=>role==='admin'||!['approvals','access'].includes(t[0])),v=TB.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'today',mt=ofMonth(ym),changed=v!==lastV,first=lastV===null;lastV=v;
 const cnt={dues:pending().length,payroll:unpaidStaff().length,procure:S.groceries.filter(g=>!g.done).length,tasks:S.work.filter(w=>w.status!=='done').length,maint:S.repairs.filter(r=>r.status==='open').length,remind:S.reminders.filter(r=>daysTo(r.due)<=7).length,approvals:pendingAll().length,homeitems:itemsDue().length,study:hwDue().length,money:noBy().length};
-$('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand"><b>Household Accounts</b><span>Family of ${S.members.length} · Lalitha Event Decors & Lalitha Naturals</span></div>
+$('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand"><b>Household Accounts</b><span>Family of ${S.members.length} · ${esc(S.homeName||(DRIVE()?DRIVE().name:'')||'Lalitha Event Decors & Lalitha Naturals')}</span></div>
 <div class="sbal"><span>Closing balance</span><b data-v="${bal()}">${INR(bal())}</b><small>${mName(ym)}: in ${INR(sum(mt.filter(isIn),t=>t.amt))} · out ${INR(sum(mt.filter(isOut),t=>t.amt))}</small><small>Locker ${INR(locker())} · with family ${INR(withFam())}</small></div>
 ${menuBtn((TB.find(t=>t[0]===v)||TB[0])[1],cnt.approvals)}<div class="snav" role="navigation" aria-label="Sections">${navHTML(NAVG,TB.filter(([k])=>k==='more'||k==='today'||k===v||menuVis().includes(k)||((k==='approvals'||k==='alerts')&&role==='admin')).map(([k,l])=>({k,l,ic:k,c:cnt[k]})),v)}</div>
 <div class="sfoot">${whoHTML()}<span class="ver">${verTxt()}</span><button type="button" class="sm ghost chkbtn" data-act="chkUpd">⟳ Check for updates</button><span id="st">${esc(status)}</span>${window.fbSignOut?`<button class="sm ghost signout" data-act="signout">Sign out</button>`:""}</div></aside>
@@ -1151,8 +1299,11 @@ menuVis(t){const k=t.dataset.id;commit(()=>{const m=new Set(menuVis());if(t.chec
 const apprBanner=()=>{if(role!=='admin')return '';const pa=pendingAll();if(!pa.length)return '';return `<div class="note appr" style="margin-bottom:16px"><span><b>${pa.length} entr${pa.length>1?'ies':'y'} from family waiting for your approval</b><br><span class="muted">${pa.slice(0,4).map(([u,e])=>esc(uName(u))+': '+esc(MODL[e.kind]||e.kind)).join(' · ')}</span></span><button class="sm" data-act="goAppr">Review now</button></div>`};
 const maintPending=()=>{if(role!=='admin')return '';const pa=pendingAll().filter(([u,e])=>e.kind==='maint');if(!pa.length)return '';return `<div class="card" style="margin-bottom:16px"><h2>Requests from family · waiting for approval</h2><ul class="list">${pa.map(([u,e])=>`<li><span class="grow"><b>${esc(e.data?.item)}</b> <span class="muted">· ${esc(e.data?.asset||'')} · from ${esc(uName(u))} · ${dFmt((e.at||'').slice(0,10))}</span></span><button class="sm" data-act="approve" data-id="${esc(u)}|${esc(e.id)}">Approve</button><button class="sm ghost" data-act="reject" data-id="${esc(u)}|${esc(e.id)}">Reject</button></li>`).join('')}</ul><p class="muted">Approving adds it to the Maintenance log below.</p></div>`};
 A.goAppr=()=>{location.hash='approvals'};
+A.copyInvite=async()=>{const l=DRIVE()?.invite();if(!l)return;try{await navigator.clipboard.writeText(l);toast('Invite link copied — send it on WhatsApp')}catch{prompt('Copy this invite link',l)}};
+A.switchHome=()=>DRIVE()?.switchHome();
+X.accrole=t=>{const D=DRIVE();if(!D||role!=='admin')return;const em=t.dataset.u;if(em===D.owner){toast('The owner is always an admin');render();return}setStatus('Saving…');D.setRole(em,t.value).then(()=>{setStatus('All changes saved');toast(t.value==='admin'?em+' is now an admin':em+' is now family');render()}).catch(()=>setStatus('Could not change the role'))};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='3.10.1',APP_DATE='17 Dec 2026';
+const APP_VERSION='3.11.0',APP_DATE='17 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
@@ -1505,11 +1656,18 @@ const by={};for(const t of S.txns)(by[t.date.slice(0,7)]=by[t.date.slice(0,7)]||
 for(const m of new Set([...Object.keys(by),...Object.keys(last.months)])){const body={list:by[m]||[]},js=JSON.stringify(body);if(js!==last.months[m]){await db.doc('books/main/txns/'+m).set(body);last.months[m]=js}}
 const h=JSON.stringify(homeDoc());if(h!==last.home){await db.doc('shared/home').set(JSON.parse(h));last.home=h}
 await saveTicks();setStatus('All changes saved')}catch(e){setStatus(errMsg(e))}finally{saving=false;saveT=null;if(again){again=false;save()}}}
-let accT=null;function saveAcc(){ACC.allowed=Object.keys(ACC.users).filter(k=>!ACC.users[k].blocked);clearTimeout(accT);accT=setTimeout(async()=>{const js=JSON.stringify(ACC);if(js===last.acc)return;try{await db.doc('shared/access').set(JSON.parse(js));last.acc=js;setStatus('Access saved')}catch(e){setStatus(errMsg(e))}},500)}
+let accT=null;function saveAcc(){ACC.allowed=Object.keys(ACC.users).filter(k=>!ACC.users[k].blocked);clearTimeout(accT);accT=setTimeout(async()=>{const js=JSON.stringify(ACC);if(js===last.acc)return;try{await db.doc('shared/access').set(JSON.parse(js));last.acc=js;if(DRIVE()&&role==='admin')DRIVE().syncShare(JSON.parse(js)).catch(()=>{});setStatus('Access saved')}catch(e){setStatus(errMsg(e))}},500)}
 function snapRender(){if(role==='family'){renderFamily();return}if(!gotMain||!gotTx)return;keepForms(render)}
+const DRIVE=()=>window.claude?.drive||null;
+function freshHome(){const D=DRIVE()||{},nm=(window.claude?.who?.name||'').split(' ')[0]||'Me';S.sample=false;S.txns=[];MDATA={};
+S.members=[{id:uid(),name:nm,rel:'Owner',note:''}];for(const k of ['recur','staff','groceries','cleaning','monthly','work','repairs','loans','reminders'])S[k]=[];
+S.budgets={};S.mDone={};S.menu=(S.menu||[]).map(w=>w.map(d=>d.map(()=>'')));S.menuNotes='';S.homeName=D.name||'';
+S.plans={tiffin:{name:'Tiffin',start:today,items:[]},lunch:{name:'Lunch',start:today,items:[]},dinner:{name:'Dinner',start:today,items:[]}};
+const ren=(old,val)=>{for(const k of ['inCats','outCats']){const i=(S.opts[k]||[]).indexOf(old);if(i>-1)S.opts[k][i]=val}renameRefs('inCats',old,val)};
+try{ren(C.led,'Business income');ren(C.ln,'Salary received');ren(C.rent,'Rent received')}catch(e){console.warn(e)}}
 function startAdmin(){role='admin';setStatus('Loading your books…');const tm=setTimeout(()=>{if(!gotMain)setStatus('Can’t reach the saved data yet');},10000);
 const err=e=>{clearTimeout(tm);setStatus(errMsg(e))};
-db.doc('books/main').onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;if(!s.exists&&!gotMain&&window.SEED){seeded=true;S=JSON.parse(JSON.stringify(window.SEED.main));S.txns=JSON.parse(JSON.stringify(window.SEED.txns));MDATA={};for(const t of S.txns)(MDATA[t.date.slice(0,7)]=MDATA[t.date.slice(0,7)]||[]).push(t);fix();gotMain=gotTx=true;saveAcc();TKP={groc:Object.fromEntries(S.groceries.map(g=>[g.id,!!g.done])),tasks:Object.fromEntries(S.work.map(w=>[w.id,w.status])),cleanDone:{}};queue();snapRender();return}const d=s.exists?s.data():{};const js=JSON.stringify(d);if(js===last.main)return;if(saveT&&gotMain)return;last.main=js;const tx=S.txns||[];S=JSON.parse(js);S.txns=tx;fix();applyTicks();if(!s.metadata.fromCache)clearTimeout(tm);gotMain=true;setStatus('All changes saved');snapRender()},err);
+db.doc('books/main').onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;if(!s.exists&&!gotMain&&window.SEED){seeded=true;S=JSON.parse(JSON.stringify(window.SEED.main));S.txns=JSON.parse(JSON.stringify(window.SEED.txns));MDATA={};for(const t of S.txns)(MDATA[t.date.slice(0,7)]=MDATA[t.date.slice(0,7)]||[]).push(t);fix();if(DRIVE())freshHome();gotMain=gotTx=true;if(!DRIVE())saveAcc();TKP={groc:Object.fromEntries(S.groceries.map(g=>[g.id,!!g.done])),tasks:Object.fromEntries(S.work.map(w=>[w.id,w.status])),cleanDone:{}};queue();snapRender();return}const d=s.exists?s.data():{};const js=JSON.stringify(d);if(js===last.main)return;if(saveT&&gotMain)return;last.main=js;const tx=S.txns||[];S=JSON.parse(js);S.txns=tx;fix();applyTicks();if(!s.metadata.fromCache)clearTimeout(tm);gotMain=true;setStatus('All changes saved');snapRender()},err);
 db.collection('books/main/txns').onSnapshot(q=>{if(q.metadata.hasPendingWrites||seeded&&q.empty)return;let ch=!gotTx;const seen=new Set();for(const d of q.docs){seen.add(d.id);const js=JSON.stringify(d.data());if(last.months[d.id]!==js){if(saveT&&gotTx)continue;last.months[d.id]=js;MDATA[d.id]=d.data().list||[];ch=true}}for(const k of Object.keys(MDATA))if(!seen.has(k)){delete MDATA[k];delete last.months[k];ch=true}if(ch){S.txns=Object.values(MDATA).flat();gotTx=true;snapRender()}},err);
 db.doc('shared/access').onSnapshot(s=>{const n=normAcc(s.exists?s.data():{}),js=JSON.stringify(n);if(js===JSON.stringify(ACC)){last.acc=js;return}if(accT&&s.metadata.hasPendingWrites)return;ACC=n;last.acc=js;snapRender()},()=>{});
 db.doc('ticks/home').onSnapshot(s=>{const d=s.exists?s.data():{};TK={cleanDone:d.cleanDone||{},groc:d.groc||{},tasks:d.tasks||{}};for(const p in TKP)Object.assign(TK[p],TKP[p]);if(gotMain){applyTicks();snapRender()}},()=>{});
@@ -1542,14 +1700,17 @@ ${pa.length?`<table class="stack"><thead><tr><th>From</th><th>Type</th><th>Detai
 
 access(){const ids=[...new Set([...Object.keys(INBOX),...Object.keys(ACC.users)])].filter(i=>i!==me);
 const row=(key,p,label,seen)=>`<div class="card ucard"><div class="hrow"><div><h2 style="border:0;margin:0;padding:0">${label}</h2><p class="muted" style="margin:2px 0 0">${seen}</p></div>${key==='__def'?'':`<span class="tag ${p.blocked?'late':'paid'}">${p.blocked?'Blocked':'Active'}</span>`}</div>
-<div class="ugrid">${key==='__def'?'':`<label class="f">Display name<input data-chg="acc" data-u="${key}" data-f="name" value="${esc(p.name)}" placeholder="Type a name"></label>`}
+<div class="ugrid">${key==='__def'?'':`<label class="f">Display name<input data-chg="acc" data-u="${key}" data-f="name" value="${esc(p.name)}" placeholder="Type a name"></label>`}${DRIVE()&&key!=='__def'&&key.includes('@')?`<label class="f">Role<select data-chg="accrole" data-u="${esc(key)}"><option value="family">Family</option><option value="admin"${(DRIVE().meta().admins||[]).includes(key)?' selected':''}>Admin</option></select></label>`:''}
 <label class="f">Family member<select data-chg="acc" data-u="${key}" data-f="member"><option value="">—</option>${opts(S.members.map(m=>m.name),p.member)}</select></label>
 <label class="f">Max per entry (₹, 0 = no limit)<input type="number" min="0" data-chg="acc" data-u="${key}" data-f="max" value="${+p.max||0}"></label>
 <label class="f">Entries<select data-chg="acc" data-u="${key}" data-f="auto"><option value="0"${p.auto?'':' selected'}>Need my approval</option><option value="1"${p.auto?' selected':''}>Post automatically if within limits</option></select></label></div>
 <h3>Modules</h3><div class="mods">${MODS.map(([m,l,dsc])=>`<label class="mod"><input type="checkbox" data-chg="accmod" data-u="${key}" data-m="${m}"${p.mods[m]?' checked':''}><span><b>${l}</b><small>${dsc}</small></span></label>`).join('')}</div>
 <details class="cats" data-k="${key}"><summary>Allowed expense categories: ${p.cats.length?p.cats.length+' selected':'all'}</summary><div class="mods">${FORM_OUT.map(c=>`<label class="mod sm"><input type="checkbox" data-chg="acccat" data-u="${key}" data-c="${esc(c)}"${p.cats.includes(c)?' checked':''}><span>${esc(c)}</span></label>`).join('')}</div><p class="muted">Tick none to allow every category.</p></details>
 ${key==='__def'?'':`<div class="acts" style="margin-top:12px"><button class="sm ghost" data-act="block" data-id="${key}">${p.blocked?'Unblock':'Block'} this person</button>${INBOX[key]&&!FB()?'':`<button class="sm ghost" data-act="forget" data-id="${key}">Remove access</button>`}</div>`}</div>`;
-return `<div class="card"><h2>How access works</h2>${FB()?`<div class="steps"><div><b>1 · Admins</b><span>${(window.claude.admins||[]).map(esc).join(', ')}. Admins see and change everything. This list is fixed in the database security rules.</span></div><div><b>2 · Family</b><span>Add each person's Google email below. They open this website and sign in with that Google account. They see only the modules you switch on; Google's database refuses them the accounts.</span></div><div><b>3 · Approve</b><span>Their entries wait on the Approvals page unless you choose automatic posting. Block or remove someone to cut their access at once.</span></div></div>
+const DV=DRIVE(),DM=DV?DV.meta():{};
+return `<div class="card"><h2>How access works</h2>${DV?`<div class="steps"><div><b>1 · Owner & admins</b><span>Owner: ${esc(DV.owner)}${(DM.admins||[]).filter(e=>e!==DV.owner).length?' · Admins: '+(DM.admins||[]).filter(e=>e!==DV.owner).map(esc).join(', '):''}. Admins see and change everything. Make someone an admin with the Role box on their card below.</span></div><div><b>2 · Family</b><span>Add each person's Google email below. Google Drive emails them an invitation with the link to this home. Family see only the modules you switch on; they can't open the accounts file.</span></div><div><b>3 · Your data</b><span>This home is two files in ${DV.isOwner?'your':esc(DV.owner)+'’s'} Google Drive, in the folder “Household Accounts – ${esc(DV.name)}”. Nothing is stored anywhere else.</span></div></div>
+<div class="acts" style="margin-top:12px"><button type="button" class="sm ghost" data-act="copyInvite">Copy invite link</button><button type="button" class="sm ghost" data-act="switchHome">Switch home</button></div>
+<form class="add" data-form="addFam" style="margin:16px 0 0"><label class="f" style="flex-basis:260px">Google email<input type="email" name="email" required placeholder="name@gmail.com"></label><label class="f">Display name<input name="name" list="famnames" placeholder="Type or pick a name" autocomplete="off"><datalist id="famnames">${S.members.map(m=>`<option value="${esc(m.name)}">`).join('')}</datalist></label><label class="f">Role<select name="role"><option value="family">Family</option><option value="admin">Admin</option></select></label><button>Add person</button></form>`:FB()?`<div class="steps"><div><b>1 · Admins</b><span>${(window.claude.admins||[]).map(esc).join(', ')}. Admins see and change everything. This list is fixed in the database security rules.</span></div><div><b>2 · Family</b><span>Add each person's Google email below. They open this website and sign in with that Google account. They see only the modules you switch on; Google's database refuses them the accounts.</span></div><div><b>3 · Approve</b><span>Their entries wait on the Approvals page unless you choose automatic posting. Block or remove someone to cut their access at once.</span></div></div>
 <form class="add" data-form="addFam" style="margin:16px 0 0"><label class="f" style="flex-basis:260px">Family member's Google email<input type="email" name="email" required placeholder="name@gmail.com"></label><label class="f">Display name<input name="name" list="famnames" placeholder="Type or pick a name" autocomplete="off"><datalist id="famnames">${S.members.map(m=>`<option value="${esc(m.name)}">`).join('')}</datalist></label><button>Add family member</button></form>`
 :`<div class="steps"><div><b>1 · Admins</b><span>On the app's Share menu, add admins as <b>Editor</b>. Editors see and change everything, including this page.</span></div><div><b>2 · Family</b><span>On your Claude plan the Share menu offers only Editor, Commenter and Viewer, so family members can't get entry-only access in this Claude version. Use the website version, lalithanaturals.github.io/myhouse, for family entry.</span></div><div><b>3 · Approve</b><span>Anyone who can send entries appears here. Set their modules and limits; their entries wait on Approvals unless you choose automatic posting.</span></div></div>`}</div>
 <div class="board" style="margin-top:16px">${ids.map(i=>row(i,permOf(i),esc(uName(i)),INBOX[i]?.seen?'Last opened '+dFmt(INBOX[i].seen):'Not opened yet')).join('')}${row('__def',ACC.defaults,'Defaults for new people','Used until you change someone’s settings')}</div>
@@ -1600,7 +1761,7 @@ MYBOX=MYBOX||{entries:[]};const entries=[...(MYBOX.entries||[]),e];MYBOX={...MYB
 boxQ=boxQ.then(()=>db.doc('inbox/'+me).update({entries})).then(()=>{setStatus('Sent');toast(P.auto?'Sent — it will be posted automatically':'Sent for approval')}).catch(err=>{setStatus(errMsg(err));toast('Could not send — try again')})}
 async function famTick(part,key,val){if(readOnly)return;tick(part,key,val);renderFamily();const p=TKP;TKP={};try{await db.doc('ticks/home').update(p)}catch(e){try{await db.doc('ticks/home').set(Object.assign({cleanDone:{},groc:{},tasks:{}},p))}catch(e2){toast('Could not save that tick')}}}
 
-Object.assign(F,{addFam(d){const em=(d.email||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Enter a valid email');return}if(ACC.users[em]){toast('Already added');return}ACC.users[em]=JSON.parse(JSON.stringify(ACC.defaults));ACC.users[em].name=(d.name||'').trim();saveAcc();render();toast('Added — ask them to sign in with '+em)},
+Object.assign(F,{addFam(d){const em=(d.email||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Enter a valid email');return}if(ACC.users[em]){toast('Already added');return}ACC.users[em]=JSON.parse(JSON.stringify(ACC.defaults));ACC.users[em].name=(d.name||'').trim();saveAcc();if(DRIVE()&&d.role==='admin')DRIVE().setRole(em,'admin').then(()=>render());render();toast(DRIVE()?'Added — Google Drive will email '+em+' an invitation':'Added — ask them to sign in with '+em)},
 fentry(d){const{kind,...data}=d;if(data.amt!=null)data.amt=+data.amt;sendEntry(kind,data)}});
 Object.assign(A,{fweek(w){mWeek=+w;renderFamily()},ftask(id){const c=TK.tasks?.[id]||'todo';famTick('tasks',id,c==='todo'?'doing':c==='doing'?'done':'todo')}});
 /* ---------- 3.5: Today, Calendar, Points & rewards, notes, dish ingredients, section tiles, simple view ---------- */
