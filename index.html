@@ -330,6 +330,40 @@ button.backbtn{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;mi
 .plist .pdh{cursor:grab;touch-action:none;user-select:none;font-size:1.1rem;padding:4px 6px;opacity:.6}
 .plist.sorting .pdh{cursor:grabbing}.plist li.dragging{opacity:.85;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 @media (max-width:640px){.pcal{gap:2px}.pcal .pc{min-height:54px;padding:3px 2px;font-size:.6rem;letter-spacing:-.01em}.pcal .pc small{display:none}.pcal .pw{font-size:.62rem}.plist li{flex-wrap:wrap}.plist li input.ed{flex:1 1 40%;min-width:0}}
+
+.snav button.ncat,.snav button.nsubh{display:flex!important;align-items:center;gap:10px;width:100%;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:var(--hsub)!important;font:inherit;font-weight:800;text-align:left;cursor:pointer;border-radius:var(--rad)!important;min-height:40px;padding:8px 10px!important;text-transform:none;letter-spacing:0;opacity:1;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+.snav button.ncat::before,.snav button.ncat::after,.snav button.nsubh::before,.snav button.nsubh::after{display:none!important}
+.snav button.ncat{font-size:12.5px!important;text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+.snav button.nsubh{font-size:14px!important;font-weight:700}
+.snav button.ncat:hover,.snav button.nsubh:hover{color:var(--hink)!important;background:color-mix(in srgb,var(--hink) 8%,transparent)!important}
+.snav button.ncat.here,.snav button.nsubh.here{color:var(--hink)!important}
+.snav .ncat svg,.snav .nsubh svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.snav button.ncat>span,.snav button.nsubh>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snav .chv{margin-left:6px;flex:none;font-style:normal;font-size:18px;line-height:1;transition:transform .25s ease;opacity:.8}
+.snav .open>.ncat .chv,.snav .open>.nsubh .chv{transform:rotate(90deg)}
+.snav .cnt+.chv{margin-left:6px}
+.snav .open>.ncat>.cnt,.snav .open>.nsubh>.cnt{display:none}
+.snav .nbody,.snav .nsbody{display:none;flex-direction:column;gap:2px}
+.snav .open>.nbody,.snav .open>.nsbody{display:flex;animation:navIn .22s ease}
+.snav .nsbody{margin-left:16px;padding-left:6px;border-left:1px solid color-mix(in srgb,var(--hink) 22%,transparent)}
+.snav .npin{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid color-mix(in srgb,var(--hink) 18%,transparent)}
+.snav .ncatg{margin-bottom:2px}
+@keyframes navIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.snav .open>.nbody,.snav .open>.nsbody{animation:none}.snav .chv{transition:none}}
+@media(max-width:860px){
+.side.open .snav.snav{display:block!important}
+.side.open .snav .ngrp.npin,.side.open .snav .nbody,.side.open .snav .nsbody{display:none}
+.side.open .snav .ngrp.npin{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.side.open .snav .open>.nbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+.side.open .snav .open>.nsbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;margin-left:10px}
+.side.open .snav .nsub{grid-column:1/-1}
+.side.open .snav button.ncat,.side.open .snav button.nsubh{min-height:46px;font-size:14px!important}
+.side.open .snav button.ncat{font-size:13px!important}
+.side.open .snav .ncat .cnt,.side.open .snav .nsubh .cnt{position:static!important;margin-left:auto}
+.side.open .snav .ngrp.ncatg{display:block!important;border-top:1px solid rgba(255,255,255,.18)}
+}
+.modh{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 6px;opacity:.75}
+.secl.secsub{font-size:15px;opacity:.85;margin-top:6px}
 .warnbox{border-left:4px solid var(--out)!important}
 .fbest{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--g)}
 :root[data-font] *{font-family:var(--fb),Arial,sans-serif}
@@ -805,10 +839,30 @@ maint(){const r=[...S.repairs].sort((a,b)=>(a.status==='done')-(b.status==='done
 ${r.map(x=>`<tr>${td('Issue','<b>'+esc(x.item)+'</b>')}${td('Asset',esc(x.asset))}${td('Reported',dFmt(x.date))}${td('Status',x.status==='done'?'<span class="tag paid">Closed</span>':`<form class="inl" data-form="fix"><input type="hidden" name="id" value="${x.id}"><input type="number" name="cost" min="0" placeholder="Cost ₹" aria-label="Cost"><select name="mode" aria-label="Mode">${opts(MODES)}</select><button class="sm">Close</button></form>`)}${td('Cost',x.status==='done'?INR(x.cost):'','r')}<td class="r"><button class="x" aria-label="Delete" data-act="del" data-id="repairs:${x.id}">×</button></td></tr>`).join('')}</tbody></table>
 <p class="muted">Closing with a cost posts it to the Ledger: vehicles under Vehicle Maintenance, everything else under House Repairs & Maintenance.</p></div>`}};
 
-const NAVG=[['Overview',['today','cal','home','alerts','approvals','reports']],['Money',['ledger','money','biz','dues','loans','payroll']],['Home',['procure','meals','tasks','points','remind','homeitems','study','trips','clean','maint']],['People',['family','access']],['Help & settings',['help','more','lists','design']]];
+const NAVG=[{pin:1,k:['today','cal','home']},
+{id:'money',g:'Money',ic:'ledger',k:['ledger','dues',{id:'loans',s:'Loans & salaries',ic:'loans',k:['loans','payroll']},{id:'cash',s:'Cash & businesses',ic:'money',k:['money','biz']},'reports']},
+{id:'house',g:'Home',ic:'home',k:[{id:'kitchen',s:'Kitchen',ic:'meals',k:['procure','meals']},{id:'work',s:'Housework',ic:'clean',k:['tasks','clean','maint','points']},{id:'life',s:'Family life',ic:'study',k:['study','trips','homeitems']}]},
+{id:'rem',g:'Reminders & approvals',ic:'remind',k:['approvals','alerts','remind']},
+{id:'people',g:'People',ic:'family',k:['family','access']},
+{id:'set',g:'Settings & help',ic:'design',k:['lists','design','help','more']}];
+let NAVO={};try{NAVO=JSON.parse(localStorage.getItem('hh-nav')||'{}')||{}}catch(e){}
+const navSave=()=>{try{localStorage.setItem('hh-nav',JSON.stringify(NAVO))}catch(e){}};
+const navKeys=it=>typeof it==='string'?[it]:it.k.flatMap(navKeys);
+const navPath=k=>{for(const g of NAVG){if(g.pin)continue;for(const it of g.k){if(it===k)return[g.id];if(typeof it!=='string'&&it.k.includes(k))return[g.id,g.id+'/'+it.id]}}return[]};
+const navSecs=()=>{const o=[];for(const g of NAVG){if(g.pin){o.push(['Everyday',g.k]);continue}o.push([g.g,g.k.filter(x=>typeof x==='string')]);for(const x of g.k)if(typeof x!=='string')o.push([g.g+' › '+x.s,x.k,1])}return o};
+const navReveal=k=>{const p=navPath(k);if(p.length){p.forEach(id=>NAVO[id]=true);navSave()}};
 const FNAVG=[['Send to admin',['f-expense','f-receipt','f-purchase']],['Home',['f-shop','f-maint','f-clean','f-meals','f-tasks']],['Mine',['f-mine']]];
 const MENUI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-function navHTML(groups,links,v){const by=Object.fromEntries(links.map(l=>[l.k,l]));return groups.map(([g,ks])=>{const L=ks.filter(k=>by[k]).map(k=>{const l=by[k];return `<a href="#${k}"${k===v?' aria-current="page"':''}>${ico(l.ic)}<span>${l.l}</span>${l.c?`<em class="cnt">${l.c}</em>`:''}</a>`}).join('');return L?`<div class="ngrp"><span class="nlab">${g}</span>${L}</div>`:''}).join('')}
+function navHTML(groups,links,v){const by=Object.fromEntries(links.map(l=>[l.k,l]));
+const a=k=>{const l=by[k];return `<a href="#${k}"${k===v?' aria-current="page"':''}>${ico(l.ic)}<span>${l.l}</span>${l.c?`<em class="cnt">${l.c}</em>`:''}</a>`};
+if(groups!==NAVG)return groups.map(([g,ks])=>{const L=ks.filter(k=>by[k]).map(a).join('');return L?`<div class="ngrp"><span class="nlab">${g}</span>${L}</div>`:''}).join('');
+const cnt=ks=>ks.reduce((n,k)=>n+(by[k]&&+by[k].c||0),0),isOpen=(id,ks)=>id in NAVO?!!NAVO[id]:ks.includes(v);
+const head=(cls,id,ic,label,ks,open)=>{const n=cnt(ks),here=ks.includes(v);return `<button type="button" class="${cls}${here?' here':''}" data-act="navg" data-id="${id}" aria-expanded="${open}">${ico(ic)}<span>${esc(label)}</span>${n?`<em class="cnt">${n}</em>`:''}<i class="chv" aria-hidden="true">›</i></button>`};
+return groups.map(g=>{if(g.pin){const L=g.k.filter(k=>by[k]).map(a).join('');return L?`<div class="ngrp npin">${L}</div>`:''}
+const body=g.k.map(it=>{if(typeof it==='string')return by[it]?a(it):'';const ks=it.k.filter(k=>by[k]);if(!ks.length)return'';if(ks.length===1)return a(ks[0]);const id=g.id+'/'+it.id,op=isOpen(id,ks);
+return `<div class="nsub${op?' open':''}">${head('nsubh',id,it.ic,it.s,ks,op)}<div class="nsbody">${ks.map(a).join('')}</div></div>`}).join('');
+if(!body)return'';const ks=navKeys(g).filter(k=>by[k]),op=isOpen(g.id,ks);
+return `<div class="ngrp ncatg${op?' open':''}">${head('nlab ncat',g.id,g.ic,g.g,ks,op)}<div class="nbody">${body}</div></div>`}).join('')}
 const menuBtn=(label,n)=>`<button class="mbtn" data-act="menu" aria-expanded="false">${MENUI}<span>${esc(label)}</span>${n?`<em class="cnt">${n}</em>`:''}<span class="chev">Menu</span></button>`;
 function render(){const openD=[...document.querySelectorAll('details[data-k][open]')].map(d=>d.dataset.k),sy=scrollY;_render();if(openD.length){openD.forEach(k=>{const d=document.querySelector(`details[data-k="${CSS.escape(k)}"]`);if(d)d.open=true});scrollTo(0,sy)}}
 function _render(){if(role==='family'){renderFamily();return}applyDesign();syncOpts();if(role==='loading'||role==='admin'&&!(gotMain&&gotTx)){$('#root').innerHTML=`<div class="loading"><b>Household Accounts</b><span>${esc(status||'Loading…')}</span></div>`;return}if(role==='none'){$('#root').innerHTML='<div class="loading"><b>Household Accounts</b><span>Please sign in to Claude to use this app.</span></div>';return}if(MIGR&&role==='admin'&&!readOnly){MIGR=false;queue()}const TB=TABS.filter(t=>role==='admin'||!['approvals','access'].includes(t[0])),v=TB.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'today',mt=ofMonth(ym),changed=v!==lastV,first=lastV===null;lastV=v;
@@ -946,7 +1000,10 @@ ${it.length?`<ul class="list">${it.map(x=>`<li class="${x.ok?'done':''}"><input 
 <details class="card cats" style="margin-top:16px"><summary>Plan another trip</summary>${nf}</details>`},
 
 more(){const vis=menuVis();return `<div class="card"><h2>All sections</h2><p class="muted" style="margin-top:-4px">Tap a name to open it. Tick the box to show it in the menu; untick the ones you rarely use. Nothing is deleted.</p>
-<div class="mods">${tabsFor().filter(t=>t[0]!=='more').map(([k,l])=>`<div class="mod"><input type="checkbox" data-chg="menuVis" data-id="${k}"${vis.includes(k)||k==='today'?' checked':''}${k==='today'?' disabled':''} aria-label="Show ${l} in menu"><a href="#${k}" style="color:inherit;text-decoration:none;flex:1"><b>${l}</b><small>${esc(SUB[k]||'')}</small></a></div>`).join('')}</div>
+${(()=>{const T=tabsFor().filter(t=>t[0]!=='more'),L=Object.fromEntries(T),seen=new Set(),mod=k=>{seen.add(k);const l=L[k];return `<div class="mod"><input type="checkbox" data-chg="menuVis" data-id="${k}"${vis.includes(k)||k==='today'?' checked':''}${k==='today'?' disabled':''} aria-label="Show ${l} in menu"><a href="#${k}" style="color:inherit;text-decoration:none;flex:1"><b>${l}</b><small>${esc(SUB[k]||'')}</small></a></div>`};
+const sec=(h,ks)=>{ks=ks.filter(k=>L[k]);return ks.length?`<h3 class="modh">${esc(h)}</h3><div class="mods">${ks.map(mod).join('')}</div>`:''};
+let o='';for(const [h,ks] of navSecs())o+=sec(h,ks);
+const rest=T.map(t=>t[0]).filter(k=>!seen.has(k));return o+sec('Other',rest)})()}<div class="mods" hidden>${[].map(([k,l])=>`<div class="mod"><input type="checkbox" data-chg="menuVis" data-id="${k}"${vis.includes(k)||k==='today'?' checked':''}${k==='today'?' disabled':''} aria-label="Show ${l} in menu"><a href="#${k}" style="color:inherit;text-decoration:none;flex:1"><b>${l}</b><small>${esc(SUB[k]||'')}</small></a></div>`).join('')}</div>
 <div class="acts" style="margin-top:14px"><button class="sm ghost" data-act="menuPreset" data-id="simple">Simple menu</button><button class="sm ghost" data-act="menuPreset" data-id="full">Show everything</button></div></div>
 <p class="muted" style="text-align:center;margin-top:14px">${verTxt()}</p><p style="text-align:center"><button type="button" class="sm ghost chkbtn" data-act="chkUpd">⟳ Check for updates</button></p>`},
 
@@ -984,7 +1041,7 @@ const apprBanner=()=>{if(role!=='admin')return '';const pa=pendingAll();if(!pa.l
 const maintPending=()=>{if(role!=='admin')return '';const pa=pendingAll().filter(([u,e])=>e.kind==='maint');if(!pa.length)return '';return `<div class="card" style="margin-bottom:16px"><h2>Requests from family · waiting for approval</h2><ul class="list">${pa.map(([u,e])=>`<li><span class="grow"><b>${esc(e.data?.item)}</b> <span class="muted">· ${esc(e.data?.asset||'')} · from ${esc(uName(u))} · ${dFmt((e.at||'').slice(0,10))}</span></span><button class="sm" data-act="approve" data-id="${esc(u)}|${esc(e.id)}">Approve</button><button class="sm ghost" data-act="reject" data-id="${esc(u)}|${esc(e.id)}">Reject</button></li>`).join('')}</ul><p class="muted">Approving adds it to the Maintenance log below.</p></div>`};
 A.goAppr=()=>{location.hash='approvals'};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='3.6.0',APP_DATE='17 Dec 2026';
+const APP_VERSION='3.7.0',APP_DATE='17 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
@@ -1227,6 +1284,8 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest('.pdh');if(
 const move=ev=>{ev.preventDefault();const y=ev.clientY;if(y<70)scrollBy(0,-14);else if(y>innerHeight-70)scrollBy(0,14);let after=null;for(const c of ul.children){if(c===li)continue;const r=c.getBoundingClientRect();if(y<r.top+r.height/2){after=c;break}}if(li.nextElementSibling!==after&&!(after===null&&li===ul.lastElementChild))ul.insertBefore(li,after)};
 const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);li.classList.remove('dragging');ul.classList.remove('sorting');const order=[...ul.children].map(c=>+c.dataset.i);if(order.some((v,i)=>v!==i)){commit(()=>{const P=ensurePlans(),it=P[plTab].items.slice();P[plTab].items=order.map(i=>it[i])},'Order saved',true)}};
 addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+A.navg=(id,b)=>{const w=b.parentElement,op=!w.classList.contains('open');w.classList.toggle('open',op);b.setAttribute('aria-expanded',op);NAVO[id]=op;navSave()};
+addEventListener('hashchange',()=>navReveal(location.hash.slice(1)));
 const navStack=[];
 function trackNav(){const h=location.hash.slice(1)||'';if(navStack.length>1&&navStack[navStack.length-2]===h)navStack.pop();else if(navStack[navStack.length-1]!==h)navStack.push(h)}
 trackNav();addEventListener('hashchange',trackNav);
@@ -1484,7 +1543,7 @@ claim(t){const r=S.rewards.find(x=>x.id===t.dataset.id),n=t.value;if(!r||!n)retu
 const SECW=[['Cleaning & Household',/soap|detergent|phenyl|cleaner|tissue/],['Spices & Masala',/powder|masala|turmeric|cumin|jeera|mustard|pepper|tamarind|salt|cardamom/],['Dairy',/milk|curd|paneer|butter|cheese/],['Oils & Ghee',/\boil|ghee/],['Dals & Pulses',/dal|chana|rajma|gram|pulse/],['Rice & Grains',/rice|rava|atta|flour|poha|wheat|maida|besan/],['Fruits',/banana|apple|mango|orange|grape|papaya/],['Vegetables',/onion|tomato|potato|carrot|bean|brinjal|drumstick|chill|coriander|curry lea|ginger|garlic|lemon|cabbage|spinach|bendakaya|coconut|mint|peas|gourd|cauliflower/]];
 const secFor=x=>{const h=SECW.find(([s,r])=>S.opts.secs.includes(s)&&r.test(x.toLowerCase()));return h?h[0]:S.opts.secs.includes(C.gro)?C.gro:S.opts.secs[0]||C.gro};
 const oldMeals=V.meals;V.meals=()=>oldMeals()+`<div class="card" style="margin-top:16px"><h2>Shop for this menu</h2><button data-act="mealShop">Add week ${mWeek} ingredients to Groceries</button><p class="muted">Save what each dish needs once. A dish is matched when its name appears on the menu.</p><ul class="list">${S.dishes.map(d=>`<li><span class="grow"><b>${esc(d.name)}</b> <span class="muted">${esc(d.ing)}</span></span><button class="x" aria-label="Delete ${esc(d.name)}" data-act="del" data-id="dishes:${d.id}">×</button></li>`).join('')||'<li class="muted">No dishes saved yet.</li>'}</ul><form class="add" data-form="dish" style="margin:12px 0 0"><label class="f">Dish<input name="name" required maxlength="60" placeholder="Sambar"></label><label class="f" style="flex-basis:300px">Ingredients, with commas<input name="ing" required maxlength="500" placeholder="Toor dal, Drumstick, Tamarind"></label><button>Save dish</button></form></div>`;
-const oldMore=V.more;V.more=()=>{const T=Object.fromEntries(tabsFor());return NAVG.map(([g,ks])=>{const L=ks.filter(k=>T[k]&&k!=='more');return L.length?`<h2 class="secl" style="border:0;padding:0">${g}</h2><div class="tiles">${L.map(k=>tileHTML(k,T[k],SUB[k])).join('')}</div>`:''}).join('')+`<div class="card" style="margin-bottom:16px"><h2>Simple view</h2><p class="muted">Keeps long forms closed until you tap them, and gives phones a short header with buttons along the bottom. It applies to everyone.</p><button class="sm" data-act="simple">${S.design.simple===false?'Turn on simple view':'Turn off simple view'}</button></div><details class="card cats" data-k="menupick"><summary>Choose what shows in the side menu</summary>${oldMore()}</details>`};
+const oldMore=V.more;V.more=()=>{const T=Object.fromEntries(tabsFor());return navSecs().map(([g,ks,sub])=>{const L=ks.filter(k=>T[k]&&k!=='more');return L.length?`<h2 class="secl${sub?' secsub':''}" style="border:0;padding:0">${esc(g)}</h2><div class="tiles">${L.map(k=>tileHTML(k,T[k],SUB[k])).join('')}</div>`:''}).join('')+`<div class="card" style="margin-bottom:16px"><h2>Simple view</h2><p class="muted">Keeps long forms closed until you tap them, and gives phones a short header with buttons along the bottom. It applies to everyone.</p><button class="sm" data-act="simple">${S.design.simple===false?'Turn on simple view':'Turn off simple view'}</button></div><details class="card cats" data-k="menupick"><summary>Choose what shows in the side menu</summary>${oldMore()}</details>`};
 /* family copies */
 const famItems=()=>FT.filter(([,m])=>!m||permOf(me).mods[m]);
 FT.unshift(['f-today',null,'Today','today'],['f-cal',null,'Calendar','cal'],['f-points',null,'Points','points']);FNAVG.unshift(['Family',['f-today','f-cal','f-points']]);

@@ -1,11 +1,11 @@
 {
-  "version": "3.6.0",
+  "version": "3.7.0",
   "date": "17 Dec 2026",
   "notes": [
-    "Meal plan: Tiffin rotation calendar — the 14-day cycle carries on month after month",
-    "Lunch and Dinner plan tabs — admins add dishes and the calendar fills itself",
-    "Only admins can change the plans; family can see today’s and tomorrow’s dish",
-    "Today page shows today’s tiffin from the plan",
-    "← Back button at the top of every section, and the side menu keeps its scroll"
+    "Cleaner side menu: sections grouped into Money, Home, Reminders & approvals, People and Settings",
+    "Menus inside menus: Loans & salaries, Cash & businesses, Kitchen, Housework and Family life",
+    "Tap a heading to open or close it — the menu remembers what you left open",
+    "Today, Calendar and Dashboard stay pinned at the top",
+    "More page lists every section under the same headings"
   ]
 }
