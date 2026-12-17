@@ -1,9 +1,8 @@
 {
-  "version": "3.18.0",
+  "version": "3.19.0",
   "date": "17 Dec 2026",
   "notes": [
-    "Loans from Loan Return Book can be added to the Ledger and the safe from Who holds the money",
-    "An admin checks each loan once; later payments and edits update by themselves",
-    "Loan payments show in the Ledger and do not change the safe"
+    "New Balances tab in Money: the locker, every safe or bank account, and cash with each person on one page",
+    "Move money between places without changing the total"
   ]
 }
