@@ -756,9 +756,9 @@ const noBy=()=>S.txns.filter(t=>!t.by).sort((a,b)=>b.date.localeCompare(a.date))
 const nameSel=(attrs,sel,blank='Choose…')=>`<select ${attrs}><option value="">${blank}</option>${opts(S.members.map(m=>m.name),sel)}</select>`;
 const platSel=(hide)=>`<label class="f plat"${hide?' hidden':''}>Ordered on<select name="plat"><option value="">—</option>${opts(PLATS)}</select></label>`;
 const fromSel=()=>`<label class="f" style="flex-basis:200px">Money from / into<select name="from"><option value="">${LOCKER}</option><option value="hand">Handler’s cash in hand</option></select></label>`;
-const txX=d=>Object.assign({},d.from==='hand'?{from:'hand'}:{},d.plat&&d.cat===C.online?{plat:d.plat}:{});
-const payNote=d=>(d.acct&&d.acct.trim()?' · from '+d.acct.trim():'')+(d.utr&&d.utr.trim()?' · Ref '+d.utr.trim():'');
-const payX=d=>Object.assign({},d.from==='hand'?{from:'hand'}:{},d.acct&&d.acct.trim()?{acct:d.acct.trim()}:{},d.utr&&d.utr.trim()?{utr:d.utr.trim()}:{});
+const txX=d=>Object.assign({},d.from==='hand'?{from:'hand'}:d.from&&d.from!=='__add__'?{acct:d.from}:{},d.plat&&d.cat===C.online?{plat:d.plat}:{});
+const payNote=d=>(d.acct&&d.acct.trim()?' · from '+d.acct.trim():d.from&&d.from!=='hand'?' · from '+d.from:'')+(d.utr&&d.utr.trim()?' · Ref '+d.utr.trim():'');
+const payX=d=>Object.assign({},d.from==='hand'?{from:'hand'}:{},d.acct&&d.acct.trim()?{acct:d.acct.trim()}:d.from&&d.from!=='hand'?{acct:d.from}:{},d.utr&&d.utr.trim()?{utr:d.utr.trim()}:{});
 const payInfo=id=>{const t=id&&S.txns.find(x=>x.id===id);if(!t)return'';const src=t.from==='hand'?(t.by?t.by+'’s own money':'own money')+(t.acct?' ('+t.acct+')':''):(t.acct||LOCKER);return `<small class="payinfo">${dFmt(t.date)} · ${esc(t.mode||'')}${t.by?' · by '+esc(t.by):''} · ${isIn(t)?'into':'from'} ${esc(src)}${t.utr?' · Ref '+esc(t.utr):''}</small>`};
 function openPay(kind,id){const o=kind==='sal'?stf(id):rec(id);if(!o)return;const inc=kind!=='sal'&&o.dir==='in',who=kind==='sal'?'':(o.who||'').trim(),def=S.members.some(m=>m.name===who)?who:meM();
 const d=$('#dlg');d.innerHTML=`<form class="card dlgc paydlg" data-form="${kind==='sal'?'paySal':'payRec'}"><h2>${inc?'Receive':'Pay'} · ${esc(kind==='sal'?'Salary – '+o.name:o.name)}</h2><p class="muted" style="margin:-4px 0 12px">${mName(ym)}${kind!=='sal'?' · '+esc(o.cat):''}</p><input type="hidden" name="id" value="${esc(id)}">
@@ -771,7 +771,7 @@ const d=$('#dlg');d.innerHTML=`<form class="card dlgc paydlg" data-form="${kind=
 <label class="f pwide">Reference / UTR / note <small class="muted">(optional)</small><input name="utr" placeholder="e.g. UPI ref 4321…, cheque no."></label></div>
 <datalist id="payaccts">${[...new Set(S.txns.map(t=>t.acct).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
 <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="ghost" data-act="closeDlg">Cancel</button><button>${inc?'Record receipt':'Record payment'}</button></div></form>`;
-d.hidden=false;const ms=d.querySelector('select[name=mode]');if(ms&&o.mode)ms.value=o.mode;d.querySelector('input[name=amt]')?.focus()}
+d.hidden=false;try{enhanceSelects(d)}catch(e){}const ms=d.querySelector('select[name=mode]');if(ms&&o.mode)ms.value=o.mode;d.querySelector('input[name=amt]')?.focus()}
 const hasTxn=id=>!!id&&S.txns.some(t=>t.id===id);
 const addM=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return `${y}-${pad(m)}`};
 const dueIn=(r,m)=>+r.freq===1||((+m.slice(5)-r.start+120)%r.freq===0);
@@ -825,7 +825,7 @@ return `<div class="card"><h2>Post a transaction</h2><form class="add" data-form
 <label class="f">Handled by${nameSel('name="by" required',meM())}</label>${fromSel()}${platSel(true)}<button>Post entry</button></form>
 <div class="note"><span class="inl"><select data-chg="month" aria-label="Period" style="width:auto;min-width:11em">${months.map(m=>`<option value="${m}"${m===fMonth?' selected':''}>${mName(m)}</option>`).join('')}</select><select data-chg="fcat" aria-label="Category filter" style="width:auto"><option value="">All categories</option>${opts([...IN_CATS,...OUT_CATS,C.itr,C.hand,C.ret],fCat)}</select><select data-chg="fmem" aria-label="Member filter" style="width:auto"><option value="">Everyone</option>${S.members.map(m=>`<option${m.name===fMem?' selected':''}>${esc(m.name)}</option>`).join('')}<option value="-"${fMem==='-'?' selected':''}>No name given</option></select></span><span>Credit <b class="in">${INR(tin)}</b> · Debit <b class="out">${INR(tout)}</b> · Net <b>${INR(tin-tout)}</b></span><button class="sm ghost" data-act="csv">Copy for Excel</button></div>
 ${rows.length?`<table class="stack"><thead><tr><th>Date</th><th>Category</th><th>Particulars</th><th>Mode</th><th>Member</th><th class="r">Credit</th><th class="r">Debit</th><th></th></tr></thead><tbody>
-${rows.map(t=>{const[a,b]=amtCell(t);return `<tr>${td('Date',dFmt(t.date))}${td('Category',esc(t.cat))}${td('Particulars',esc(t.note)+(t.plat?' <span class="muted">· '+esc(t.plat)+'</span>':'')+(t.from==='hand'?' <span class="tag due">hand cash</span>':''))}${td('Mode',esc(t.mode))}${td('Member',t.by?esc(t.by):nameSel(`data-chg="setBy" data-id="${t.id}" aria-label="Who handled it" class="nob"`,'','Not assigned'))}${td('Credit',a,'r')}${td('Debit',b,'r')}<td class="r"><button class="x" aria-label="Delete entry" data-act="del" data-id="txns:${t.id}">×</button></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No transactions in this period.</p>'}</div>`},
+${rows.map(t=>{const[a,b]=amtCell(t);return `<tr>${td('Date',dFmt(t.date))}${td('Category',esc(t.cat))}${td('Particulars',esc(t.note)+(t.plat?' <span class="muted">· '+esc(t.plat)+'</span>':'')+(t.from==='hand'?' <span class="tag due">hand cash</span>':'')+(t.acct&&!String(t.note||'').includes(t.acct)?' <span class="tag">'+esc(t.acct)+'</span>':''))}${td('Mode',esc(t.mode))}${td('Member',t.by?esc(t.by):nameSel(`data-chg="setBy" data-id="${t.id}" aria-label="Who handled it" class="nob"`,'','Not assigned'))}${td('Credit',a,'r')}${td('Debit',b,'r')}<td class="r"><button class="x" aria-label="Delete entry" data-act="del" data-id="txns:${t.id}">×</button></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No transactions in this period.</p>'}</div>`},
 
 dues(){const rs=[...S.recur].sort((a,b)=>(a.dir>b.dir?-1:1)||a.day-b.day);return `<div class="card"><h2>Recurring bills, dues & receipts</h2><form class="add" data-form="recur">
 <label class="f" style="flex-basis:220px">Name<input name="name" placeholder="e.g. Chit – second group" required></label>
@@ -1056,7 +1056,7 @@ restock(){commit(()=>{for(const g of S.groceries)if(g.monthly&&g.done){g.done=fa
 async gcopy(){const L=S.groceries.filter(g=>!g.done);const by={};for(const g of L)(by[g.sec||C.gro]=by[g.sec||C.gro]||[]).push(g);const txt='*Shopping list*\n'+Object.entries(by).map(([s,a])=>'\n_'+s+'_\n'+a.map(g=>'• '+g.item+(g.qty?' — '+g.qty+(g.unit?' '+g.unit:''):'')).join('\n')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Copied — paste it in WhatsApp')}catch{toast('Copy was blocked by the browser')}},
 clearSample(){commit(()=>{S.txns=[];S.sample=false;for(const r of S.recur)r.paid={};for(const s of S.staff)s.paid={};for(const r of S.repairs)delete r.txn;S.repairs=S.repairs.filter(r=>r.status!=='done');S.work=S.work.filter(w=>w.status!=='done')},'Sample entries cleared',true)},
 async csv(){const rows=ofMonth(fMonth).filter(t=>!fCat||t.cat===fCat).sort((a,b)=>a.date.localeCompare(b.date)),q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-const txt=[['Date','Category','Particulars','Mode','Member','Receipts','Payments','Internal','Paid from','Ordered on'].join('\t'),...rows.map(t=>[t.date,t.cat,t.note,t.mode,t.by,isIn(t)?t.amt:'',isOut(t)?t.amt:'',t.type==='tr'?t.amt:'',t.from==='hand'?'Hand cash':'House locker',t.plat||''].map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
+const txt=[['Date','Category','Particulars','Mode','Member','Receipts','Payments','Internal','Paid from','Ordered on'].join('\t'),...rows.map(t=>[t.date,t.cat,t.note,t.mode,t.by,isIn(t)?t.amt:'',isOut(t)?t.amt:'',t.type==='tr'?t.amt:'',t.from==='hand'?'Hand cash'+(t.acct?' ('+t.acct+')':''):(t.acct||'House locker'),t.plat||''].map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
 try{await navigator.clipboard.writeText(txt);toast('Copied — paste into Excel or Google Sheets')}catch{toast('Copy was blocked by the browser')}}};
 /* ---------- added: home items, study, trips, simple menu, help ---------- */
 let kidF='',tripCur='';
@@ -1143,7 +1143,7 @@ const apprBanner=()=>{if(role!=='admin')return '';const pa=pendingAll();if(!pa.l
 const maintPending=()=>{if(role!=='admin')return '';const pa=pendingAll().filter(([u,e])=>e.kind==='maint');if(!pa.length)return '';return `<div class="card" style="margin-bottom:16px"><h2>Requests from family · waiting for approval</h2><ul class="list">${pa.map(([u,e])=>`<li><span class="grow"><b>${esc(e.data?.item)}</b> <span class="muted">· ${esc(e.data?.asset||'')} · from ${esc(uName(u))} · ${dFmt((e.at||'').slice(0,10))}</span></span><button class="sm" data-act="approve" data-id="${esc(u)}|${esc(e.id)}">Approve</button><button class="sm ghost" data-act="reject" data-id="${esc(u)}|${esc(e.id)}">Reject</button></li>`).join('')}</ul><p class="muted">Approving adds it to the Maintenance log below.</p></div>`};
 A.goAppr=()=>{location.hash='approvals'};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='3.9.0',APP_DATE='17 Dec 2026';
+const APP_VERSION='3.10.0',APP_DATE='17 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
@@ -1223,7 +1223,25 @@ const FCFG=k=>((S.opts||{}).forms||{})[k]||{};
 const fieldsOf=f=>[...f.querySelectorAll('label.f')].map(l=>{const c=l.querySelector('input:not([type=hidden]),select,textarea');return c&&c.name?{l,c,name:c.name}:null}).filter(Boolean);
 const lblNode=l=>[...l.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());
 const XT={text:'Text',number:'Number',date:'Date',select:'Dropdown'};
-function customizeForms(){const R=document.getElementById('root');if(!R)return;const admin=role==='admin'||role==='local';
+/* ---------- "+ Add new…" in every dropdown ---------- */
+const XSEM=new Set(['dir','freq','start','kind','ltype','repeat','every','week','status','k','name','month','id','type']),XMEM=new Set(['by','who','member','mem']);
+const XADD='__add__';
+function enhanceSelects(scope){const R=scope||document.getElementById('root');if(!R||!(role==='admin'||role==='local'))return;S.xopts=S.xopts||{};
+R.querySelectorAll('form select[name]').forEach(sel=>{if(sel.dataset.xo||sel.dataset.chg||sel.dataset.def||sel.disabled)return;const n=sel.name;
+if(XSEM.has(n)&&!(n==='type'&&![...sel.options].some(o=>o.hasAttribute('value'))))return;
+sel.dataset.xo='1';const have=new Set([...sel.options].map(o=>o.value));
+for(const v of (S.xopts[n]||[]))if(!have.has(v)){sel.add(new Option(v,v));have.add(v)}
+const o=new Option('＋ Add new…',XADD);o.className='xadd';sel.add(o);sel.dataset.prev=sel.value})}
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches?.('select[data-xo]'))t.dataset.prev=t.value});
+document.addEventListener('change',e=>{const sel=e.target;if(!sel.matches?.('select[data-xo]'))return;if(sel.value!==XADD){sel.dataset.prev=sel.value;return}
+e.stopImmediatePropagation();const prev=sel.dataset.prev||'';sel.value=prev;
+const lab=(sel.closest('label')?.firstChild?.textContent||sel.name).trim(),isMem=XMEM.has(sel.name);
+const v=(prompt(isMem?'Name of the new family member':'New option for “'+lab+'”')||'').trim();if(!v)return;
+const ex=[...sel.options].find(o=>o.value.toLowerCase()===v.toLowerCase()||o.text.toLowerCase()===v.toLowerCase());if(ex&&ex.value!==XADD){sel.value=ex.value;sel.dataset.prev=ex.value;toast('Already in the list — selected it');return}
+commit(()=>{if(isMem)S.members.push({id:uid(),name:v,rel:'',note:''});else{S.xopts=S.xopts||{};(S.xopts[sel.name]=S.xopts[sel.name]||[]).push(v)}},(isMem?'Family member added: ':'Option added: ')+v,false,true);
+document.querySelectorAll(`select[data-xo][name="${CSS.escape(sel.name)}"]`).forEach(s2=>{if(![...s2.options].some(o=>o.value===v))s2.add(new Option(v,v),s2.querySelector(`option[value="${XADD}"]`))});
+sel.value=v;sel.dataset.prev=v;sel.dispatchEvent(new Event('change',{bubbles:true}))},true);
+function customizeForms(){const R=document.getElementById('root');if(!R)return;try{enhanceSelects(R)}catch(e){console.error(e)}const admin=role==='admin'||role==='local';
 R.querySelectorAll('form.add').forEach(f=>{if(f.dataset.form==='dlg')return;const k=formKey(f),cfg=FCFG(k);
 const sub=[...f.querySelectorAll('button')].filter(b=>b.type!=='button').pop();
 (cfg.extra||[]).forEach(x=>{const nm='x_'+x.label;if([...f.elements].some(e=>e.name===nm))return;const l=document.createElement('label');l.className='f xf';l.append(document.createTextNode(x.label));let c;
@@ -1241,7 +1259,7 @@ function openCust(k){const f=[...document.querySelectorAll('#root form.add')].fi
 let el=document.getElementById('cdlg');if(!el){el=document.createElement('div');el.id='cdlg';el.className='dlg';document.body.append(el)}
 const h2=f.closest('.card')?.querySelector('h2'),title=h2?(lblNode(h2)?.textContent||h2.textContent).trim():'this form';
 const row=({l,c,name})=>{const orig=l.dataset.orig||name,req=l.dataset.req==='1',hid=(cfg.hidden||[]).includes(name),dv=(cfg.defaults||{})[name]??'';
-const def=c.tagName==='SELECT'?`<select data-def="${esc(name)}" aria-label="Default for ${esc(orig)}"><option value="">No default</option>${[...c.options].map(o=>`<option value="${esc(o.value)}"${o.value===dv?' selected':''}>${esc(o.text)}</option>`).join('')}</select>`:`<input data-def="${esc(name)}" type="${c.type==='number'||c.type==='date'?c.type:'text'}" value="${esc(dv)}" placeholder="No default" aria-label="Default for ${esc(orig)}">`;
+const def=c.tagName==='SELECT'?`<select data-def="${esc(name)}" aria-label="Default for ${esc(orig)}"><option value="">No default</option>${[...c.options].filter(o=>o.value!=='__add__').map(o=>`<option value="${esc(o.value)}"${o.value===dv?' selected':''}>${esc(o.text)}</option>`).join('')}</select>`:`<input data-def="${esc(name)}" type="${c.type==='number'||c.type==='date'?c.type:'text'}" value="${esc(dv)}" placeholder="No default" aria-label="Default for ${esc(orig)}">`;
 return `<tr><td data-l="Field"><input data-lbl="${esc(name)}" value="${esc((cfg.labels||{})[name]||orig)}" aria-label="Name for ${esc(orig)}"><small class="muted">Originally: ${esc(orig)}</small></td><td data-l="Show"><label class="cshow"><input type="checkbox" data-show="${esc(name)}"${hid&&!req?'':' checked'}${req?' disabled':''}> ${req?'Always (needed)':'Show'}</label></td><td data-l="Default">${def}</td></tr>`};
 const drawX=()=>{el.querySelector('#cxl').innerHTML=st.extra.map((x,i)=>`<li><span class="grow"><b>${esc(x.label)}</b> <span class="muted">· ${XT[x.type]||x.type}${x.type==='select'?': '+esc((x.options||[]).join(', ')):''}</span></span><button type="button" class="x" data-cx="${i}" aria-label="Remove ${esc(x.label)}">×</button></li>`).join('')||'<li class="muted">None yet.</li>'};
 el.innerHTML=`<div class="card dlgc cust" role="dialog" aria-label="Customise form"><h2>Customise · ${esc(title)}</h2><p class="muted" style="margin-top:-4px">Rename any field, hide the ones you don’t use, set a value that fills in by itself, or add your own fields. Saved for the whole family.</p>
