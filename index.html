@@ -372,6 +372,8 @@ button.backbtn{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;mi
 .paydlg{width:min(560px,100%)}.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pgrid .pwide{grid-column:1/-1}.pgrid .f select,.pgrid .f input{width:100%}
 .pgrid .addo{display:none}.payinfo{display:block;margin-top:4px;font-size:12px;color:var(--mut);line-height:1.35;max-width:260px}
 @media(max-width:560px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.bkauto{padding:12px 14px;border-radius:14px;margin:0 0 12px;background:color-mix(in srgb,#e39a14 14%,transparent);border:1px solid color-mix(in srgb,#e39a14 35%,transparent);line-height:1.5}
+.bkauto.on{background:color-mix(in srgb,#2e7d32 12%,transparent);border-color:color-mix(in srgb,#2e7d32 35%,transparent)}.bkauto a{font-weight:700}.bkauto button{margin-left:6px}
 .warnbox{border-left:4px solid var(--out)!important}
 .fbest{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--g)}
 :root[data-font] *{font-family:var(--fb),Arial,sans-serif}
@@ -787,7 +789,7 @@ function finish(admin,fresh,newHome,h){
   admins:[...new Set([owner,...(DRV.meta.admins||[])].filter(Boolean))],who:{name:DRV.name,email:me},
   use:async n=>n==='db'?DDB:n==='user'?{id:async()=>me,canEdit:async()=>admin,isOwner:async()=>admin,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:''}]))}:null};
  resolveReady&&resolveReady();resolveReady=null}
-window.hhPreloadGoogle=()=>loadJS('https://accounts.google.com/gsi/client').catch(()=>{});window.hhGoogleToken=async hint=>{if(!tokOK())await gisToken(hint||DRV.email||'');return DRV.tok};
+window.hhPreloadGoogle=()=>loadJS('https://accounts.google.com/gsi/client').catch(()=>{});window.hhGoogleTokenNow=()=>tokOK()?DRV.tok:null;window.hhGoogleToken=async hint=>{if(!tokOK())await gisToken(hint||DRV.email||'');return DRV.tok};
 const dcss=document.createElement('style');dcss.textContent=`#signin .hlist{display:grid;gap:10px;margin:0 0 14px}#signin .hbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:14px;border:1px solid rgba(0,0,0,.08);background:#fff;cursor:pointer;font:inherit;text-align:left;box-shadow:0 6px 16px rgba(107,29,54,.12)}#signin .hbtn small{color:#7a666c}
 #signin .lnk{margin-top:14px;background:none!important;border:0!important;box-shadow:none!important;color:#6b1d36!important;font:600 14px inherit;text-decoration:underline;cursor:pointer;padding:6px!important}#signin .note{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 #signin .hf{display:block;text-align:left;font-size:13px;font-weight:600;color:#5d4a50;margin:0 0 16px}#signin .hf input{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,0,0,.15);font:16px inherit;background:#fff;box-sizing:border-box}`;
@@ -1304,7 +1306,7 @@ A.copyInvite=async()=>{const l=DRIVE()?.invite();if(!l)return;try{await navigato
 A.switchHome=()=>DRIVE()?.switchHome();
 X.accrole=t=>{const D=DRIVE();if(!D||role!=='admin')return;const em=t.dataset.u;if(em===D.owner){toast('The owner is always an admin');render();return}setStatus('Saving…');D.setRole(em,t.value).then(()=>{setStatus('All changes saved');toast(t.value==='admin'?em+' is now an admin':em+' is now family');render()}).catch(()=>setStatus('Could not change the role'))};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='3.12.0',APP_DATE='17 Dec 2026';
+const APP_VERSION='3.13.0',APP_DATE='17 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
@@ -1859,17 +1861,28 @@ async function bkToSheet(){const tokFn=window.hhGoogleToken;if(!tokFn)throw new 
  const body=new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${XMIME}\r\n\r\n`,buf,`\r\n--${b}--`]);
  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',{method:'POST',headers:{...H,'Content-Type':'multipart/related; boundary='+b},body});
  if(!r.ok)throw new Error('Google Drive said no ('+r.status+')');const j=await r.json();return bkDone(em,j.id,j.webViewLink)}
+let bkHash='',bkBusy=false;
+setInterval(async()=>{if(role!=='admin'||!DRIVE()||bkBusy||document.hidden)return;if(!window.hhGoogleTokenNow?.())return;
+ const h=JSON.stringify({...S,backup:0,_a:typeof ACC!=='undefined'?ACC:0,_i:typeof INBOX!=='undefined'?INBOX:0});if(h===bkHash)return;
+ if(!bkHash&&S.backup?.at&&(Date.now()-new Date(S.backup.at))<6e4){bkHash=h;return}
+ bkBusy=true;try{await bkToSheet();bkHash=h}catch(e){console.warn('auto backup',e)}finally{bkBusy=false}},60000);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
 function bkDone(em,id,link){try{localStorage.setItem(BK_KEY+':'+em,id)}catch{}commit(()=>{S.backup=S.backup||{};S.backup.sheets=Object.assign({},S.backup.sheets,{[em]:id});S.backup.links=Object.assign({},S.backup.links,{[em]:link||('https://docs.google.com/spreadsheets/d/'+id)});S.backup.at=new Date().toISOString();S.backup.by=em},null,false,role!=='admin'&&role!=='local');return link}
 const bkAgo=()=>{const a=S.backup?.at;if(!a)return null;return Math.floor((Date.now()-new Date(a))/864e5)};
+let BKINFO;setTimeout(()=>{if(role==='admin'&&FB()&&!DRIVE()&&BKINFO===undefined){BKINFO=null;db?.doc('shared/backupinfo').get().then(s=>{BKINFO=s.exists?s.data():false}).catch(()=>{BKINFO=false})}},4000);
+const agoTxt=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+function autoLine(){if(DRIVE())return `<div class="bkauto on"><b>Automatic backup is on.</b> While an admin has the app open, your Google Sheet is updated about a minute after any change — by you or a family member.${S.backup?.at?' Last update '+agoTxt(S.backup.at)+'.':''}</div>`;
+ if(!FB())return '';if(BKINFO===undefined){BKINFO=null;db?.doc('shared/backupinfo').get().then(s=>{BKINFO=s.exists?s.data():false;if(location.hash.slice(1)==='more')render()}).catch(()=>{BKINFO=false})}
+ if(BKINFO&&BKINFO.at)return `<div class="bkauto on"><b>Automatic backup is on.</b> Every change by anyone is copied to the Google Sheet within 5 minutes. Last copy ${agoTxt(BKINFO.at)}.${BKINFO.url?` <button type="button" class="sm ghost" data-act="bkAuto">Open the automatic backup sheet</button>`:''}</div>`;
+ return `<div class="bkauto"><b>Turn on automatic backup (one time, about 3 minutes).</b> A small Google script copies every change — by admins and family — to a Google Sheet every 5 minutes, even when nobody has the app open. <a href="https://github.com/lalithanaturals/myhouse/blob/main/scripts/backup-sheet.gs" target="_blank" rel="noopener">Open the setup steps</a></div>`}
 function backupCard(){setTimeout(()=>window.hhPreloadGoogle?.(),0);const em=whoInfo().email||'me',link=S.backup?.links?.[em],d=bkAgo();
- return `<div class="card bkcard" style="margin-bottom:16px"><h2>Backup</h2><p class="muted">${S.backup?.at?`Last Google Sheet backup: <b>${d===0?'today':d===1?'yesterday':d+' days ago'}</b>${S.backup.by?' by '+esc(S.backup.by):''}.`:'Not backed up to Google Sheets yet.'} Keep a copy safe in case anything is deleted by mistake.</p>
+ return `<div class="card bkcard" style="margin-bottom:16px"><h2>Backup</h2>${autoLine()}<p class="muted">${S.backup?.at?`Last Google Sheet backup: <b>${d===0?'today':d===1?'yesterday':d+' days ago'}</b>${S.backup.by?' by '+esc(S.backup.by):''}.`:'Not backed up to Google Sheets yet.'} Keep a copy safe in case anything is deleted by mistake.</p>
 <div class="acts"><button type="button" data-act="bkSheet">Back up to Google Sheet</button>${link?`<button type="button" class="sm ghost" data-act="bkOpen">Open my backup sheet</button>`:''}<button type="button" class="sm ghost" data-act="bkJson">Download backup file</button><button type="button" class="sm ghost" data-act="bkXlsx">Download Excel</button></div>
-<p class="muted" style="margin-top:10px">The sheet is saved in your own Google Drive and updated each time you tap the button. The app reminds you when it's been more than 2 days.</p></div>`}
-Object.assign(A,{bkOpen(){const l=S.backup?.links?.[whoInfo().email||'me'];if(l)window.open(l,'_blank','noopener')},bkJson(){dlBlob(new Blob([JSON.stringify(bkData(),null,1)],{type:'application/json'}),bkName('json'));toast('Backup file downloaded')},
+<p class="muted" style="margin-top:10px">${DRIVE()?'The sheet is in your own Google Drive. Google Sheets also keeps every older version (File → Version history).':'“Back up to Google Sheet” makes an extra copy in your own Google Drive whenever you tap it.'}</p></div>`}
+Object.assign(A,{bkAuto(){if(BKINFO?.url)window.open(BKINFO.url,'_blank','noopener')},bkOpen(){const l=S.backup?.links?.[whoInfo().email||'me'];if(l)window.open(l,'_blank','noopener')},bkJson(){dlBlob(new Blob([JSON.stringify(bkData(),null,1)],{type:'application/json'}),bkName('json'));toast('Backup file downloaded')},
  async bkXlsx(){try{toast('Making the Excel file…');dlBlob(new Blob([await bkWorkbook()],{type:XMIME}),bkName('xlsx'));toast('Excel file downloaded')}catch(e){toast(e.message||'Could not make the Excel file')}},
  async bkSheet(x,b){if(b){b.disabled=true;b.textContent='Backing up…'}try{const link=await bkToSheet();toast('Backed up to your Google Sheet ✓');render()}catch(e){console.warn(e);toast(e&&e.message||'Backup failed — please try again');if(b){b.disabled=false;b.textContent='Back up to Google Sheet'}}}});
-setTimeout(()=>{if((role==='admin')&&!readOnly){const d=bkAgo();if(d===null||d>2)toast(d===null?'Tip: back up to a Google Sheet — More → Backup':'Last backup was '+d+' days ago — More → Backup')}},9000);
+setTimeout(()=>{if((role==='admin')&&!readOnly&&!DRIVE()&&!(BKINFO&&BKINFO.at)){const d=bkAgo();if(d===null||d>2)toast(d===null?'Tip: back up to a Google Sheet — More → Backup':'Last backup was '+d+' days ago — More → Backup')}},9000);
 const oldMore=V.more;V.more=()=>{const T=Object.fromEntries(tabsFor());return (role==='admin'||role==='local'?backupCard():'')+navSecs().map(([g,ks,sub])=>{const L=ks.filter(k=>T[k]&&k!=='more');return L.length?`<h2 class="secl${sub?' secsub':''}" style="border:0;padding:0">${esc(g)}</h2><div class="tiles">${L.map(k=>tileHTML(k,T[k],SUB[k])).join('')}</div>`:''}).join('')+`<div class="card" style="margin-bottom:16px"><h2>Simple view</h2><p class="muted">Keeps long forms closed until you tap them, and gives phones a short header with buttons along the bottom. It applies to everyone.</p><button class="sm" data-act="simple">${S.design.simple===false?'Turn on simple view':'Turn off simple view'}</button></div><details class="card cats" data-k="menupick"><summary>Choose what shows in the side menu</summary>${oldMore()}</details>`};
 /* family copies */
 const famItems=()=>FT.filter(([,m])=>!m||permOf(me).mods[m]);
