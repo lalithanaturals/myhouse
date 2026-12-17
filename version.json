@@ -1,10 +1,8 @@
 {
-  "version": "3.10.0",
+  "version": "3.10.1",
   "date": "17 Dec 2026",
   "notes": [
-    "Every dropdown now has “＋ Add new…” at the bottom — add your own choice right there",
-    "New choices are saved and show up in that dropdown everywhere, including Customise defaults",
-    "Adding a name in “Handled by / Paid by” adds a new family member",
-    "New places in “Money from / into” (e.g. SBI account) are recorded on the entry"
+    "Phone menu scrolls smoothly even when every heading is open",
+    "The name, version and Sign out stay at the bottom of the menu"
   ]
 }
