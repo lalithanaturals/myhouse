@@ -90,3 +90,10 @@ The Lalitha home is copied to a Google Sheet every 5 minutes whenever anything c
 Tabs: Summary, Ledger, Bills & Dues, Chits & Loans, Payroll, Family members, Groceries, Tasks, Reminders, Maintenance, Housekeeping, Family entries, Full backup (everything, for an exact restore) and Daily copies (one per day, 90 days). Google Sheets' own File → Version history keeps older versions too.
 
 Friends' homes (kept in their own Google Drive) update the owner's backup sheet by themselves about a minute after any change, while an admin has the app open.
+
+## Loans from Loan Return Book
+
+Loan Return Book is on the same website, so its **Add to MyHouse safe** button hands a loan over through this browser's
+storage (`loan-to-myhouse`). Nothing is posted until an admin confirms the loan on **Who holds the money**. After that,
+changes follow when MyHouse is open in the same browser: the loan amount leaves the safe, and each payment is a
+transfer in the Ledger that does not change the safe. Entries carry a `loanKey`, so nothing is added twice.
