@@ -1,8 +1,9 @@
 {
-  "version": "3.14.0",
+  "version": "3.15.0",
   "date": "17 Dec 2026",
   "notes": [
-    "Restore from a backup file (More → Backup)",
-    "Before restoring, the app downloads a copy of what it has now so it can be undone"
+    "Restore points: the app keeps a copy of your books every 30 minutes and before any big change (last 60 kept)",
+    "More → Backup → Restore points: put the books back to any of them in one tap",
+    "Safety check: the app asks before saving anything that would remove more than 5 ledger entries"
   ]
 }
