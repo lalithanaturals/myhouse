@@ -1,7 +1,7 @@
 {
-  "version": "3.8.2",
+  "version": "3.8.3",
   "date": "17 Dec 2026",
   "notes": [
-    "Simpler sign-in screen: just the welcome and a round Google button"
+    "Sign-in button now says “Sign in with Google”"
   ]
 }
