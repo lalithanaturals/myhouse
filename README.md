@@ -77,3 +77,16 @@ app under Reminder Centre → Automatic sending.
 
 GitHub pauses scheduled jobs in a repository with no commits for 60 days and emails the owner;
 re-enable it from the Actions tab if that happens.
+
+## Automatic Google Sheet backup
+
+The Lalitha home is copied to a Google Sheet every 5 minutes whenever anything changes, by an admin or a family member. The copy is made by a small Google Apps Script that lives inside the sheet. It reads the Firebase database with the sheet owner's own Google permission, so it needs no keys or GitHub secrets.
+
+1. Sign in with the Google account that owns the Firebase project `myhouse-45326`. Open https://sheets.new and name the sheet "Household Accounts – Automatic backup".
+2. Extensions → Apps Script. Replace everything with [`scripts/backup-sheet.gs`](scripts/backup-sheet.gs).
+3. Project Settings → tick "Show appsscript.json manifest file in editor". Replace `appsscript.json` with [`scripts/backup-sheet.appsscript.json`](scripts/backup-sheet.appsscript.json).
+4. Save, choose `setup`, press Run and allow the permissions.
+
+Tabs: Summary, Ledger, Bills & Dues, Chits & Loans, Payroll, Family members, Groceries, Tasks, Reminders, Maintenance, Housekeeping, Family entries, Full backup (everything, for an exact restore) and Daily copies (one per day, 90 days). Google Sheets' own File → Version history keeps older versions too.
+
+Friends' homes (kept in their own Google Drive) update the owner's backup sheet by themselves about a minute after any change, while an admin has the app open.
