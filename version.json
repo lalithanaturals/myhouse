@@ -1,7 +1,8 @@
 {
-  "version": "3.13.2",
+  "version": "3.14.0",
   "date": "17 Dec 2026",
   "notes": [
-    "Safety: the app never puts sample data in place of your books, even if it can't find them for a moment"
+    "Restore from a backup file (More → Backup)",
+    "Before restoring, the app downloads a copy of what it has now so it can be undone"
   ]
 }
