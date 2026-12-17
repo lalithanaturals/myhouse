@@ -1,10 +1,10 @@
 {
-  "version": "3.9.0",
+  "version": "3.10.0",
   "date": "17 Dec 2026",
   "notes": [
-    "Pay / Receive now opens a form: amount, date paid, how it was paid, who paid, where the money came from, bank/card/UPI account and reference number",
-    "Paid bills show these details under “Paid” in Bills & Dues",
-    "Same form for salaries and the Pay buttons on Today and Dashboard",
-    "Everything is posted to the Ledger and counted in Who holds the money"
+    "Every dropdown now has “＋ Add new…” at the bottom — add your own choice right there",
+    "New choices are saved and show up in that dropdown everywhere, including Customise defaults",
+    "Adding a name in “Handled by / Paid by” adds a new family member",
+    "New places in “Money from / into” (e.g. SBI account) are recorded on the entry"
   ]
 }
