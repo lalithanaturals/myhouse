@@ -1,9 +1,11 @@
 {
-  "version": "3.8.0",
+  "version": "3.8.1",
   "date": "17 Dec 2026",
   "notes": [
-    "New sign-in screen: “Welcome to My Home” with an animated house and a Continue with Google button",
-    "After you sign in, the door opens and the app glides in while your accounts load",
-    "Items inside a menu heading are now indented with a guide line, so you can see they belong to it"
+    "Phone menu now opens as its own scrolling panel over the page, with a Close ✕ button",
+    "Your name, version, Check for updates and Sign out no longer get cut off in the phone menu",
+    "The page behind is locked while the menu is open, and the menu closes when you pick a section",
+    "Ledger filters (month, category, person) wrap neatly on phones instead of being cut off",
+    "Slimmer header bar on phones"
   ]
 }
