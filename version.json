@@ -1,8 +1,9 @@
 {
-  "version": "3.19.1",
+  "version": "3.18.0",
   "date": "17 Dec 2026",
   "notes": [
-    "A loan given from the Safe is now taken from the Safe, not from the House locker",
-    "You can choose which place each loan was taken from in Who holds the money"
+    "Phones: everything is more compact — smaller cards, tiles three to a row, tighter spacing",
+    "Design → Make it yours: text size, spacing, phone layout, section tiles, corners, shadows, animations and button colour",
+    "Every option works with every design; Reset puts them back"
   ]
 }
