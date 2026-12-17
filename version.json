@@ -1,11 +1,9 @@
 {
-  "version": "3.7.0",
+  "version": "3.8.0",
   "date": "17 Dec 2026",
   "notes": [
-    "Cleaner side menu: sections grouped into Money, Home, Reminders & approvals, People and Settings",
-    "Menus inside menus: Loans & salaries, Cash & businesses, Kitchen, Housework and Family life",
-    "Tap a heading to open or close it — the menu remembers what you left open",
-    "Today, Calendar and Dashboard stay pinned at the top",
-    "More page lists every section under the same headings"
+    "New sign-in screen: “Welcome to My Home” with an animated house and a Continue with Google button",
+    "After you sign in, the door opens and the app glides in while your accounts load",
+    "Items inside a menu heading are now indented with a guide line, so you can see they belong to it"
   ]
 }
