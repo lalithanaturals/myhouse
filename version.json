@@ -1,10 +1,8 @@
 {
-  "version": "3.13.0",
+  "version": "3.13.1",
   "date": "17 Dec 2026",
   "notes": [
-    "Automatic backup to Google Sheets: every change by admins or family is copied within 5 minutes (one-time setup for the Lalitha home)",
-    "Friends’ homes back up to the owner’s Google Sheet by themselves while an admin has the app open",
-    "Backup card shows when the last automatic copy was made",
-    "The sheet keeps a dated copy each day for 90 days"
+    "The app always opens on Today after a refresh or sign-in",
+    "No Back button on Today"
   ]
 }

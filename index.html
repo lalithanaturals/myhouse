@@ -840,6 +840,8 @@ auth.onAuthStateChanged(async u=>{if(!u){overlay();return}
  resolveReady&&resolveReady();resolveReady=null});
 })();
 </script><script id="appjs">{
+/* every refresh or sign-in opens on Today */
+if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INR=n=>{const v=Math.round(+n||0);return(v<0?'−':'')+'₹'+Math.abs(v).toLocaleString('en-IN')};
@@ -1306,7 +1308,7 @@ A.copyInvite=async()=>{const l=DRIVE()?.invite();if(!l)return;try{await navigato
 A.switchHome=()=>DRIVE()?.switchHome();
 X.accrole=t=>{const D=DRIVE();if(!D||role!=='admin')return;const em=t.dataset.u;if(em===D.owner){toast('The owner is always an admin');render();return}setStatus('Saving…');D.setRole(em,t.value).then(()=>{setStatus('All changes saved');toast(t.value==='admin'?em+' is now an admin':em+' is now family');render()}).catch(()=>setStatus('Could not change the role'))};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='3.13.0',APP_DATE='17 Dec 2026';
+const APP_VERSION='3.13.1',APP_DATE='17 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
@@ -1578,7 +1580,7 @@ fn.apply(this,arguments);
 if(!document.querySelector('#root .side.open'))document.documentElement.classList.remove('menu-open');
 const s2=document.querySelector('#root .side');if(s2&&y)s2.scrollTop=y;const n2=document.querySelector('#root .snav');if(n2&&nx)n2.scrollLeft=nx;
 const h=location.hash.slice(1),t=document.querySelector('#root .top > div');
-if(t&&h&&h!=='home'&&!t.querySelector('.backbtn'))t.insertAdjacentHTML('afterbegin','<button type="button" class="sm ghost backbtn" data-act="goBack" aria-label="Go back">← Back</button>')};
+if(t&&h&&!['home','today','f-today'].includes(h)&&!t.querySelector('.backbtn'))t.insertAdjacentHTML('afterbegin','<button type="button" class="sm ghost backbtn" data-act="goBack" aria-label="Go back">← Back</button>')};
 render=wrap(render);renderFamily=wrap(renderFamily)}
 const uid_=uid;
 
