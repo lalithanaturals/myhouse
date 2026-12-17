@@ -1,8 +1,8 @@
 {
-  "version": "3.19.0",
+  "version": "3.19.1",
   "date": "17 Dec 2026",
   "notes": [
-    "New Balances tab in Money: the locker, every safe or bank account, and cash with each person on one page",
-    "Move money between places without changing the total"
+    "A loan given from the Safe is now taken from the Safe, not from the House locker",
+    "You can choose which place each loan was taken from in Who holds the money"
   ]
 }
