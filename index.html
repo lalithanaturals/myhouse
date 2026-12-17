@@ -311,6 +311,25 @@ button.tfchip{cursor:pointer;font-weight:600;min-height:36px;padding:5px 12px;co
 .stsel{width:auto!important;min-height:34px!important;padding:3px 8px!important;font-size:13px!important;font-weight:700}.st-done{color:var(--in)}.st-hold{color:var(--mut)}
 tr.done td{opacity:.6}.rpay{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 button.backbtn{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;min-height:34px!important;padding:4px 14px!important;font-size:13px;font-weight:700;cursor:pointer}
+.planc .pltabs{margin-bottom:12px}
+.pltoday{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.pltoday>div{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent,#6d28d9) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent,#6d28d9) 25%,transparent)}
+.pltoday small{display:block;opacity:.7;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.pltoday b{display:block;font-size:1.1rem}.pltoday span{font-size:.85rem;opacity:.8}
+.plhead{display:flex;align-items:center;gap:8px;margin:6px 0 8px}.plhead h3{margin:0;flex:1;text-align:center;font-size:1rem}
+.pcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pcal .pw{font-size:.72rem;font-weight:700;text-align:center;opacity:.7;padding:4px 0}
+.pcal .pc{min-height:64px;padding:5px 6px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);font-size:.78rem;line-height:1.2;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.pcal .pc.blank{border:0}.pcal .pc.pre{opacity:.35}
+.pcal .pc .pd{display:block;font-size:.72rem;opacity:.65}
+.pcal .pc .pdish{display:block;font-weight:600}.pcal .pc small{display:block;opacity:.75;font-size:.7rem}
+.pcal .pc.tday{outline:2px solid var(--accent,#6d28d9);background:color-mix(in srgb,var(--accent,#6d28d9) 14%,transparent)}
+.pledit{margin-top:14px}.pledit summary{cursor:pointer;font-weight:600}
+.fgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.plist li{display:flex;align-items:center;gap:8px}.plist .dayn{min-width:3.6em;font-size:.8rem;opacity:.7}
+.plist .pdh{cursor:grab;touch-action:none;user-select:none;font-size:1.1rem;padding:4px 6px;opacity:.6}
+.plist.sorting .pdh{cursor:grabbing}.plist li.dragging{opacity:.85;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+@media (max-width:640px){.pcal{gap:2px}.pcal .pc{min-height:54px;padding:3px 2px;font-size:.6rem;letter-spacing:-.01em}.pcal .pc small{display:none}.pcal .pw{font-size:.62rem}.plist li{flex-wrap:wrap}.plist li input.ed{flex:1 1 40%;min-width:0}}
 .warnbox{border-left:4px solid var(--out)!important}
 .fbest{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--g)}
 :root[data-font] *{font-family:var(--fb),Arial,sans-serif}
@@ -630,7 +649,7 @@ const amtCell=t=>isIn(t)?['<span class="in">'+INR(t.amt)+'</span>','']:isOut(t)?
 const V={
 home(){const mt=ofMonth(ym),rec=sum(mt.filter(isIn),t=>t.amt),exp=sum(mt.filter(isOut),t=>t.amt),pr=pending(),us=unpaidStaff(),po=pr.filter(r=>r.dir==='out'),pi=pr.filter(r=>r.dir==='in');
 const todays=S.cleaning.filter(c=>c.days.includes(tIdx)),doneN=todays.filter(c=>S.cleanDone[today+'|'+c.id]).length,six=S.recur.filter(r=>+r.freq!==1);
-const meal=S.menu[wk-1][tIdx];
+const meal=planMerge(S.menu[wk-1][tIdx],S.plans);
 return `${apprBanner()}<div class="grid">
 <div class="card stat"><div class="l">Receipts · ${mName(ym)}</div><div class="n in" data-v="${rec}">${INR(rec)}</div></div>
 <div class="card stat"><div class="l">Expenditure · ${mName(ym)}</div><div class="n out" data-v="${exp}">${INR(exp)}</div></div>
@@ -723,7 +742,7 @@ ${[...new Set([...SLOTS,...S.cleaning.map(c=>c.time||'Morning')])].map(sl=>S.cle
 <div class="card" style="margin-top:16px"><h2>Monthly housekeeping · ${mName(ym)}</h2><form class="add" data-form="monthly"><label class="f" style="flex-basis:240px">Task<input name="task" required></label><label class="f">Responsible<input name="who" list="ppl" required></label><label class="f">Week<select name="week">${[1,2,3,4].map(w=>`<option value="${w}">Week ${w}</option>`).join('')}</select></label><button>Add</button></form>
 <ul class="list">${[...S.monthly].sort((a,b)=>a.week-b.week).map(m=>{const d=S.mDone[ym+'|'+m.id];return `<li class="${d?'done':''}"><input type="checkbox" data-chg="mdone" data-id="${m.id}" aria-label="Done"${d?' checked':''}><span class="tag ${m.week==wk?'late':'due'}">Week ${m.week}</span><span class="grow">${esc(m.task)} <span class="muted">· ${esc(m.who)}</span></span><button class="x" aria-label="Delete" data-act="del" data-id="monthly:${m.id}">×</button></li>`}).join('')}</ul></div>`},
 
-meals(){const W=S.menu[mWeek-1],ML=['Breakfast','Lunch','Evening snack','Dinner'];return `<div class="card"><h2>Meal plan · 4-week monthly rotation</h2>
+meals(){const W=S.menu[mWeek-1],ML=['Breakfast','Lunch','Evening snack','Dinner'];return `${planUI(S.plans,canEditPlan())}<div class="card"><h2>Weekly menu · 4-week rotation</h2>
 <div class="seg">${[1,2,3,4].map(w=>`<button class="sm ${w===mWeek?'':'ghost'}" data-act="week" data-id="${w}">Week ${w}${w===wk?' (this week)':''}</button>`).join('')}</div>
 <table class="stack menu"><thead><tr><th>Day</th>${ML.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>
 ${DAYL.map((d,i)=>`<tr class="${mWeek===wk&&i===tIdx?'t':''}">${td('Day','<b>'+d+'</b>'+(mWeek===wk&&i===tIdx?' <span class="muted">today</span>':''))}${ML.map((m,j)=>`<td data-l="${m}"><textarea class="ed mt" rows="1" data-chg="menu" data-w="${mWeek-1}" data-d="${i}" data-m="${j}" aria-label="${d} ${m}">${esc(W[i][j])}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table>
@@ -965,7 +984,7 @@ const apprBanner=()=>{if(role!=='admin')return '';const pa=pendingAll();if(!pa.l
 const maintPending=()=>{if(role!=='admin')return '';const pa=pendingAll().filter(([u,e])=>e.kind==='maint');if(!pa.length)return '';return `<div class="card" style="margin-bottom:16px"><h2>Requests from family · waiting for approval</h2><ul class="list">${pa.map(([u,e])=>`<li><span class="grow"><b>${esc(e.data?.item)}</b> <span class="muted">· ${esc(e.data?.asset||'')} · from ${esc(uName(u))} · ${dFmt((e.at||'').slice(0,10))}</span></span><button class="sm" data-act="approve" data-id="${esc(u)}|${esc(e.id)}">Approve</button><button class="sm ghost" data-act="reject" data-id="${esc(u)}|${esc(e.id)}">Reject</button></li>`).join('')}</ul><p class="muted">Approving adds it to the Maintenance log below.</p></div>`};
 A.goAppr=()=>{location.hash='approvals'};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='3.5.1',APP_DATE='17 Dec 2026';
+const APP_VERSION='3.6.0',APP_DATE='17 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
@@ -1161,6 +1180,53 @@ Object.assign(X,{tstat(t){const id=t.dataset.id,v=t.value;commit(()=>{const w=S.
 tsort(t){tSort=t.value;render()},
 tsren(t){const i=+t.dataset.i,v=t.value.trim();if(!v){t.value=tStat()[i].label;return}commit(()=>{S.opts.taskStatus=tStat().map(s=>({...s}));S.opts.taskStatus[i].label=v},'Status renamed',true)}});
 /* ---------- back button and keeping the menu where it was ---------- */
+/* ---------- rotating meal plans: Tiffin, Lunch, Dinner ---------- */
+const DEF_PLANS={tiffin:{name:'Tiffin',start:'2026-11-01',items:[
+{dish:'Vada',side:'Coconut chutney'},{dish:'Idly',side:'Peanut chutney'},{dish:'Idly',side:'Roasted Bengal gram chutney'},{dish:'Bombay ravva upma',side:''},
+{dish:'Dosa',side:'Bombay chutney'},{dish:'Dosa',side:'Coconut chutney'},{dish:'Poha',side:''},{dish:'Poori',side:'Peanut chutney'},
+{dish:'Tomato rice',side:''},{dish:'Samia upma',side:''},{dish:'Idly',side:'Coconut chutney'},{dish:'Idly',side:'Peanut chutney'},
+{dish:'Pongal',side:''},{dish:'Bombay ravva upma',side:''}]},
+lunch:{name:'Lunch',start:'2026-11-01',items:[]},dinner:{name:'Dinner',start:'2026-11-01',items:[]}};
+const PLAN_KEYS=['tiffin','lunch','dinner'];
+const getPlans=P=>{const o=JSON.parse(JSON.stringify(DEF_PLANS));if(P&&typeof P==='object')for(const k of PLAN_KEYS)if(P[k])o[k]=Object.assign({},o[k],P[k],{items:Array.isArray(P[k].items)?P[k].items:o[k].items});return o};
+const ensurePlans=()=>{S.plans=getPlans(S.plans);return S.plans};
+const canEditPlan=()=>role==='admin'||role==='local';
+const pDays=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const planOn=(P,date)=>{if(!P||!P.items||!P.items.length||!P.start)return null;const L=P.items.length,n=pDays(P.start,date),i=((n%L)+L)%L;return Object.assign({day:i+1},P.items[i])};
+const planText=it=>it?it.dish+(it.side?' ('+it.side+')':''):'';
+const planMerge=(row,plans)=>{const r=(row||[]).slice(),P=getPlans(plans),t=planOn(P.tiffin,today),l=planOn(P.lunch,today),d=planOn(P.dinner,today);if(t)r[0]=planText(t);if(l)r[1]=planText(l);if(d)r[3]=planText(d);return r};
+let plTab='tiffin',plM=today.slice(0,7),plOpen=false;
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pledit'))plOpen=e.target.open},true);
+const plMonthName=k=>new Date(k+'-01T00:00').toLocaleString('en-IN',{month:'long',year:'numeric'});
+const plAddM=(k,n)=>{const d=new Date(k+'-01T00:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+function planUI(plans,edit){const P=getPlans(plans),p=P[plTab]||P.tiffin,L=p.items.length;
+const tabs=`<div class="seg pltabs">${PLAN_KEYS.map(k=>`<button type="button" class="sm ${k===plTab?'':'ghost'}" data-act="plTab" data-id="${k}">${esc(P[k].name)}${P[k].items.length?'':' · empty'}</button>`).join('')}</div>`;
+const tday=planOn(p,today),tmw=planOn(p,dAddP(today,1));
+const [y,m]=plM.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=first.getDay();
+let cells='';for(let i=0;i<lead;i++)cells+='<div class="pc blank"></div>';
+for(let d=1;d<=days;d++){const ds=plM+'-'+String(d).padStart(2,'0'),it=planOn(p,ds),isT=ds===today,before=p.start&&ds<p.start;
+cells+=`<div class="pc${isT?' tday':''}${before?' pre':''}"><b class="pd">${d}</b>${it&&!before?`<span class="pdish">${esc(it.dish)}</span>${it.side?`<small>${esc(it.side)}</small>`:''}`:''}</div>`}
+const cal=L?`<div class="plhead"><button type="button" class="sm ghost" data-act="plMon" data-id="-1" aria-label="Previous month">‹</button><h3>${plMonthName(plM)}</h3><button type="button" class="sm ghost" data-act="plMon" data-id="1" aria-label="Next month">›</button>${plM!==today.slice(0,7)?'<button type="button" class="sm ghost" data-act="plMon" data-id="0">This month</button>':''}</div>
+<div class="pcal"><div class="pw">Sun</div><div class="pw">Mon</div><div class="pw">Tue</div><div class="pw">Wed</div><div class="pw">Thu</div><div class="pw">Fri</div><div class="pw">Sat</div>${cells}</div>
+<p class="muted">${L}-day cycle, repeating from ${dFmt(p.start)} ${esc(p.start.slice(0,4))}: ${p.items.map(x=>esc(x.dish)).join(' → ')} → repeat.</p>`:`<p class="muted">${edit?`No ${esc(p.name.toLowerCase())} plan yet. Add the dishes below in the order they should come, and the calendar fills in by itself.`:`No ${esc(p.name.toLowerCase())} plan yet.`}</p>`;
+const editor=edit?`<details class="cats pledit"${L&&!plOpen?'':' open'}><summary>Edit the ${esc(p.name.toLowerCase())} plan</summary>
+<div class="fgrid2"><label class="f">Plan name<input data-chg="pled" data-f="name" value="${esc(p.name)}"></label><label class="f">Day 1 of the cycle is<input type="date" data-chg="pled" data-f="start" value="${esc(p.start)}"></label></div>
+<ul class="list olist plist" data-plan="${plTab}">${p.items.map((x,i)=>`<li class="orow" data-i="${i}"><span class="pdh" title="Drag to move" aria-label="Drag to move">⠿</span><span class="dayn">Day ${i+1}</span><input class="ed grow" data-chg="pled" data-f="dish" data-i="${i}" value="${esc(x.dish)}" aria-label="Dish for day ${i+1}"><input class="ed grow" data-chg="pled" data-f="side" data-i="${i}" value="${esc(x.side||'')}" placeholder="Side (chutney, curry…)" aria-label="Side for day ${i+1}"><button type="button" class="x" data-act="plrm" data-id="${i}" aria-label="Remove day ${i+1}">×</button></li>`).join('')}</ul>
+<form class="add" data-form="pladd" style="margin-top:12px"><label class="f" style="flex-basis:200px">Dish<input name="dish" required placeholder="e.g. Idly"></label><label class="f" style="flex-basis:200px">Side<input name="side" placeholder="e.g. Coconut chutney"></label><button>Add day</button></form>
+<p class="muted">Drag ⠿ to change the order. The cycle length is the number of days in the list, and it carries on from month to month. Only admins can change this plan.</p></details>`:`<p class="muted">Only admins can change this plan.</p>`;
+return `<div class="card planc"><h2>Meal plan · ${esc(p.name)}</h2>${tabs}
+${L?`<div class="pltoday"><div><small>Today</small><b>${esc(tday?tday.dish:'—')}</b>${tday&&tday.side?`<span>${esc(tday.side)}</span>`:''}</div><div><small>Tomorrow</small><b>${esc(tmw?tmw.dish:'—')}</b>${tmw&&tmw.side?`<span>${esc(tmw.side)}</span>`:''}</div></div>`:''}
+${cal}${editor}</div>`}
+const dAddP=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const reRender=()=>role==='family'?renderFamily():render();
+Object.assign(A,{plTab(id){plTab=PLAN_KEYS.includes(id)?id:'tiffin';reRender()},plMon(n){plM=+n===0?today.slice(0,7):plAddM(plM,+n);reRender()},
+plrm(i){if(!canEditPlan())return;commit(()=>{const P=ensurePlans();P[plTab].items.splice(+i,1)},'Day removed',true)}});
+Object.assign(F,{pladd(d){if(!canEditPlan())return;const dish=(d.dish||'').trim();if(!dish)return;commit(()=>{const P=ensurePlans();P[plTab].items.push({dish,side:(d.side||'').trim()})},'Added to the '+plTab+' plan');document.querySelector('#root form[data-form="pladd"] input[name="dish"]')?.focus()}});
+Object.assign(X,{pled(t){if(!canEditPlan())return;const f=t.dataset.f,v=t.value.trim();commit(()=>{const P=ensurePlans(),p=P[plTab];if(f==='name'){if(v)p.name=v}else if(f==='start'){if(v)p.start=v}else{const it=p.items[+t.dataset.i];if(it){if(f==='dish'&&!v)return;it[f]=v}}},'Plan saved')}});
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.pdh');if(!h||!canEditPlan())return;const li=h.closest('li.orow'),ul=li&&li.parentElement;if(!ul)return;e.preventDefault();li.classList.add('dragging');ul.classList.add('sorting');
+const move=ev=>{ev.preventDefault();const y=ev.clientY;if(y<70)scrollBy(0,-14);else if(y>innerHeight-70)scrollBy(0,14);let after=null;for(const c of ul.children){if(c===li)continue;const r=c.getBoundingClientRect();if(y<r.top+r.height/2){after=c;break}}if(li.nextElementSibling!==after&&!(after===null&&li===ul.lastElementChild))ul.insertBefore(li,after)};
+const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);li.classList.remove('dragging');ul.classList.remove('sorting');const order=[...ul.children].map(c=>+c.dataset.i);if(order.some((v,i)=>v!==i)){commit(()=>{const P=ensurePlans(),it=P[plTab].items.slice();P[plTab].items=order.map(i=>it[i])},'Order saved',true)}};
+addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)});
 const navStack=[];
 function trackNav(){const h=location.hash.slice(1)||'';if(navStack.length>1&&navStack[navStack.length-2]===h)navStack.pop();else if(navStack[navStack.length-1]!==h)navStack.push(h)}
 trackNav();addEventListener('hashchange',trackNav);
@@ -1240,7 +1306,7 @@ const errMsg=e=>{const c=e?.code||'';return c==='quota_exceeded'?'Storage is ful
 function applyTicks(){S.cleanDone={};for(const[k,v]of Object.entries(TK.cleanDone||{}))if(v)S.cleanDone[k]=true;for(const g of S.groceries||[])if(g.id in(TK.groc||{}))g.done=!!TK.groc[g.id];for(const w of S.work||[])if(w.id in(TK.tasks||{}))w.status=TK.tasks[w.id]}
 function tick(part,key,val){TKP[part]=TKP[part]||{};TKP[part][key]=val;TK[part]=TK[part]||{};TK[part][key]=val}
 async function saveTicks(){if(!Object.keys(TKP).length)return;const p=TKP;TKP={};const ref=db.doc('ticks/home');try{await ref.update(p)}catch(e){if(e?.code==='invalid_argument')await ref.set(Object.assign({cleanDone:{},groc:{},tasks:{}},p));else throw e}}
-const homeDoc=()=>({design:S.design,members:S.members.map(m=>({name:m.name,bday:m.bday||''})),events:S.events,notes:S.notes,rewards:S.rewards,claims:S.claims.map(({id,who,pts})=>({id,who,pts})),cleaning:S.cleaning,monthly:S.monthly,menu:S.menu,menuNotes:S.menuNotes,groceries:S.groceries.map(({id,item,qty,unit,sec})=>({id,item,qty:(qty||'')+(unit?' '+unit:''),sec})),work:S.work.map(({id,task,who,due,pts})=>({id,task,who,due,pts:pts||0})),repairs:S.repairs.map(({id,item,asset,date,status})=>({id,item,asset,date,status})),opts:{alias:S.opts.alias||{},forms:S.opts.forms||{},taskStatus:S.opts.taskStatus||null,inCats:S.opts.inCats,outCats:S.opts.outCats,modes:S.opts.modes,secs:S.opts.secs,assets:S.opts.assets}});
+const homeDoc=()=>({design:S.design,members:S.members.map(m=>({name:m.name,bday:m.bday||''})),events:S.events,notes:S.notes,rewards:S.rewards,claims:S.claims.map(({id,who,pts})=>({id,who,pts})),cleaning:S.cleaning,monthly:S.monthly,menu:S.menu,plans:getPlans(S.plans),menuNotes:S.menuNotes,groceries:S.groceries.map(({id,item,qty,unit,sec})=>({id,item,qty:(qty||'')+(unit?' '+unit:''),sec})),work:S.work.map(({id,task,who,due,pts})=>({id,task,who,due,pts:pts||0})),repairs:S.repairs.map(({id,item,asset,date,status})=>({id,item,asset,date,status})),opts:{alias:S.opts.alias||{},forms:S.opts.forms||{},taskStatus:S.opts.taskStatus||null,inCats:S.opts.inCats,outCats:S.opts.outCats,modes:S.opts.modes,secs:S.opts.secs,assets:S.opts.assets}});
 async function save(){await ready;
 if(role==='local'){try{localStorage.setItem('hh-accounts-v3',JSON.stringify(S));setStatus('Saved on this device only')}catch{setStatus('Not saved (preview)')}return}
 if(role!=='admin')return;if(saving){again=true;return}saving=true;setStatus('Saving…');
@@ -1331,7 +1397,7 @@ const page={...Object.fromEntries(Object.entries(FAMV).map(([k,f])=>[k,f])),
 <h3>Open requests</h3><ul class="list">${mine.filter(e=>e.kind==='maint'&&e.status==='pending').map(e=>`<li><span class="grow">${esc(e.data?.item)} <span class="muted">· ${esc(e.data?.asset||'')}</span></span><span class="tag due">Waiting for approval</span></li>`).join('')}${(H.repairs||[]).filter(r=>r.status==='open').map(r=>`<li><span class="grow">${esc(r.item)} <span class="muted">· ${esc(r.asset)}</span></span><span class="muted">${dFmt(r.date)}</span></li>`).join('')||'<li class="muted">None open.</li>'}</ul></div>`,
 'f-clean':()=>{const cl=H.cleaning||[],td_=cl.filter(c=>(c.days||[]).includes(tIdx));return `<div class="card"><h2>Today · ${DAYL[tIdx]}</h2><ul class="list">${td_.map(c=>{const k=today+'|'+c.id,dn=!!TK.cleanDone?.[k];return `<li class="${dn?'done':''}"><input type="checkbox" data-chg="ftick" data-p="cleanDone" data-id="${k}"${dn?' checked':''} aria-label="Done"><span class="grow">${esc(c.task)} <span class="muted">· ${esc(c.who)} · ${esc(c.time||'')}</span></span></li>`}).join('')||'<li class="muted">Nothing scheduled today.</li>'}</ul></div>
 <div class="card" style="margin-top:16px"><h2>This week</h2><div class="scroll"><table class="clean"><thead><tr><th>Task</th><th>Who</th>${DAYS.map((d,i)=>`<th class="d${i===tIdx?' t':''}">${d}</th>`).join('')}</tr></thead><tbody>${cl.map(c=>`<tr><td>${esc(c.task)}</td><td>${esc(c.who)}</td>${DAYS.map((d,i)=>`<td class="d${i===tIdx?' t':''}">${(c.days||[]).includes(i)?'<span class="dot"></span>':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`},
-'f-meals':()=>{const W=(H.menu||[])[mWeek-1]||[],ML=['Breakfast','Lunch','Evening snack','Dinner'];return `<div class="card"><h2>Meal plan</h2><div class="seg">${[1,2,3,4].map(w=>`<button class="sm ${w===mWeek?'':'ghost'}" data-act="fweek" data-id="${w}">Week ${w}${w===wk?' (this week)':''}</button>`).join('')}</div><table class="stack menu"><thead><tr><th>Day</th>${ML.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>${DAYL.map((d,i)=>`<tr class="${mWeek===wk&&i===tIdx?'t':''}">${td('Day','<b>'+d+'</b>')}${ML.map((m,j)=>td(m,esc((W[i]||[])[j]||''))).join('')}</tr>`).join('')}</tbody></table>${H.menuNotes?`<p class="muted">${esc(H.menuNotes)}</p>`:''}</div>`},
+'f-meals':()=>{const W=(H.menu||[])[mWeek-1]||[],ML=['Breakfast','Lunch','Evening snack','Dinner'];return `${planUI(H.plans,false)}<div class="card"><h2>Weekly menu</h2><div class="seg">${[1,2,3,4].map(w=>`<button class="sm ${w===mWeek?'':'ghost'}" data-act="fweek" data-id="${w}">Week ${w}${w===wk?' (this week)':''}</button>`).join('')}</div><table class="stack menu"><thead><tr><th>Day</th>${ML.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>${DAYL.map((d,i)=>`<tr class="${mWeek===wk&&i===tIdx?'t':''}">${td('Day','<b>'+d+'</b>')}${ML.map((m,j)=>td(m,esc((W[i]||[])[j]||''))).join('')}</tr>`).join('')}</tbody></table>${H.menuNotes?`<p class="muted">${esc(H.menuNotes)}</p>`:''}</div>`},
 'f-tasks':()=>{const ws=(H.work||[]).filter(w=>!P.member||w.who===P.member);return `<div class="card"><h2>${P.member?'Tasks for '+esc(P.member):'Household tasks'}</h2>${ws.map(w=>{const st=TK.tasks?.[w.id]||'todo';return `<div class="item ${st==='done'?'done':''}"><div class="row"><b class="grow">${esc(w.task)}</b><span class="tag ${st==='done'?'paid':st==='doing'?'due':'late'}">${esc(tLab(st))}</span></div><div class="row"><span class="muted">${esc(w.who)}${w.due?' · due '+dFmt(w.due):''}</span><button class="sm ghost" data-act="ftask" data-id="${w.id}">${st==='todo'?'Start':st==='doing'?'Complete':'Reopen'}</button></div></div>`}).join('')||'<p class="muted">No tasks assigned.</p>'}</div>`},
 'f-mine':()=>`<div class="card"><h2>My entries</h2>${mine.length?`<ul class="list">${mine.map(e=>`<li><span class="tag ${e.status==='approved'?'paid':e.status==='rejected'?'late':'due'}">${e.status==='approved'?'Added':e.status==='rejected'?'Not accepted':'Waiting'}</span><span class="grow">${esc(MODL[e.kind]||e.kind)} · ${entryText(e)}</span></li>`).join('')}</ul>`:'<p class="muted">You have not sent anything yet.</p>'}</div>`};
 const title=(FT.find(f=>f[0]===v)||[])[2]||'Household';
@@ -1357,8 +1423,8 @@ const isD=d=>/^\d{4}-\d\d-\d\d$/.test(d||''),dAdd=(d,n)=>{const x=new Date(d+'T0
 const occurs=(e,d)=>{if(!isD(e.date)||d<e.date)return false;if(d===e.date)return true;const a=new Date(e.date+'T00:00'),b=new Date(d+'T00:00'),day=Math.min(a.getDate(),new Date(b.getFullYear(),b.getMonth()+1,0).getDate())===b.getDate();return e.repeat==='weekly'?a.getDay()===b.getDay():e.repeat==='monthly'?day:e.repeat==='yearly'?day&&a.getMonth()===b.getMonth():false};
 const clock=t=>{if(!/^\d\d:\d\d$/.test(t||''))return'';const[h,m]=t.split(':');return (h%12||12)+':'+m+(h<12?' am':' pm')};
 /* one shape for both the admin books and the family copy, so a family member only sees what they are allowed to */
-const src=()=>{if(role!=='family')return{events:S.events,members:S.members,work:S.work,menu:S.menu,notes:S.notes,rewards:S.rewards,claims:S.claims,tasks:true,meals:true,admin:true};
-const P=permOf(me),H=HOME||{};return{events:H.events||[],members:H.members||[],work:(H.work||[]).filter(w=>!P.member||w.who===P.member).map(w=>({...w,status:TK.tasks?.[w.id]||'todo'})),all:(H.work||[]).map(w=>({...w,status:TK.tasks?.[w.id]||'todo'})),menu:H.menu||[],notes:H.notes||[],rewards:H.rewards||[],claims:H.claims||[],tasks:P.mods.tasks,meals:P.mods.meals,admin:false}};
+const src=()=>{if(role!=='family')return{events:S.events,members:S.members,work:S.work,menu:S.menu,plans:S.plans,notes:S.notes,rewards:S.rewards,claims:S.claims,tasks:true,meals:true,admin:true};
+const P=permOf(me),H=HOME||{};return{events:H.events||[],members:H.members||[],work:(H.work||[]).filter(w=>!P.member||w.who===P.member).map(w=>({...w,status:TK.tasks?.[w.id]||'todo'})),all:(H.work||[]).map(w=>({...w,status:TK.tasks?.[w.id]||'todo'})),menu:H.menu||[],plans:H.plans,notes:H.notes||[],rewards:H.rewards||[],claims:H.claims||[],tasks:P.mods.tasks,meals:P.mods.meals,admin:false}};
 const bdOn=(D,d)=>D.members.filter(m=>isD(m.bday)&&d>m.bday&&occurs({date:m.bday,repeat:'yearly'},d)).map(m=>({k:'bday',t:m.name+'’s birthday',s:'Turns '+(d.slice(0,4)-m.bday.slice(0,4)),go:'family'}));
 const evOn=(D,d)=>D.events.filter(e=>occurs(e,d)).sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(e=>({k:'event',id:e.id,t:e.title,s:[clock(e.time),e.who,e.note].filter(Boolean).join(' · ')}));
 const dayItems=(D,d)=>{const L=[...bdOn(D,d),...evOn(D,d)];if(D.tasks)for(const w of D.work)if(w.status!=='done'&&w.due===d)L.push({k:'task',id:w.id,t:w.task,s:w.who,go:D.admin?'tasks':'f-tasks'});
@@ -1366,7 +1432,7 @@ if(D.admin){const m=d.slice(0,7),last=new Date(+m.slice(0,4),+m.slice(5),0).getD
 for(const r of S.reminders)if(r.due===d)L.push({k:'rem',t:r.name,s:r.amt?INR(r.amt):'',go:'remind'});for(const t of S.trips||[])if(t.date===d)L.push({k:'trip',t:t.name,s:'',go:'trips'})}return L};
 let calM=ym,calD=today;
 const tileHTML=(k,label,sub,n)=>`<a class="tile" href="#${k}" style="--c:${TC[k.replace(/^f-/,'')]||TC[{expense:'ledger',receipt:'loans',purchase:'procure',shop:'procure',mine:'approvals'}[k.slice(2)]]||'#334155'}"><i>${ico({'f-expense':'ledger','f-receipt':'loans','f-purchase':'procure','f-shop':'procure','f-mine':'approvals'}[k]||k.replace(/^f-/,''))}</i><b>${esc(label)}${sub?`<small>${esc(sub)}</small>`:''}</b>${n?`<em>${n}</em>`:''}</a>`;
-function pageToday(){const D=src(),L=[...bdOn(D,today),...evOn(D,today)],W=D.tasks?D.work.filter(w=>w.status!=='done'&&w.due&&w.due<=today).sort((a,b)=>a.due.localeCompare(b.due)):[],bills=D.admin?pending().filter(r=>dom>=r.day):[],M=D.meals?(D.menu[wk-1]||[])[tIdx]||[]:[],n=L.length+W.length+bills.length;
+function pageToday(){const D=src(),L=[...bdOn(D,today),...evOn(D,today)],W=D.tasks?D.work.filter(w=>w.status!=='done'&&w.due&&w.due<=today).sort((a,b)=>a.due.localeCompare(b.due)):[],bills=D.admin?pending().filter(r=>dom>=r.day):[],M=D.meals?planMerge((D.menu[wk-1]||[])[tIdx],D.plans):[],n=L.length+W.length+bills.length;
 const up=[];for(let i=1;i<=14&&up.length<6;i++){const d=dAdd(today,i);for(const x of dayItems(D,d))if(up.length<6)up.push({...x,d})}
 const when=d=>d===dAdd(today,1)?'Tomorrow':new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
 const li=(x,d)=>`<li><span class="dotc" style="--c:${KC[x.k]}"></span><span class="grow">${esc(x.t)}<small>${esc([d,x.s].filter(Boolean).join(' · '))}</small></span></li>`;
