@@ -1,9 +1,9 @@
 {
-  "version": "3.20.0",
+  "version": "3.21.0",
   "date": "18 Dec 2026",
   "notes": [
-    "Lists & Categories: Grocery units, Online shopping platforms, Study task types and Trip packing essentials can now be renamed, removed, added and dragged into order",
-    "＋ Add new… in those dropdowns adds straight to the list",
-    "Renaming a unit, platform or study type also updates past entries"
+    "Groceries: Send list on WhatsApp opens WhatsApp with your To-buy list ready to send",
+    "Save your shop’s WhatsApp number to send it to them directly",
+    "The list is numbered and grouped by category with a total"
   ]
 }
