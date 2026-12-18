@@ -1,7 +1,9 @@
 {
-  "version": "3.19.2",
+  "version": "3.20.0",
   "date": "18 Dec 2026",
   "notes": [
-    "Fixed: with Small or Large text, the side menu now reaches the bottom of the screen and the page fills the full width"
+    "Lists & Categories: Grocery units, Online shopping platforms, Study task types and Trip packing essentials can now be renamed, removed, added and dragged into order",
+    "＋ Add new… in those dropdowns adds straight to the list",
+    "Renaming a unit, platform or study type also updates past entries"
   ]
 }
