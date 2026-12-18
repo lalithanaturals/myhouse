@@ -1,11 +1,10 @@
 {
-  "version": "3.23.0",
+  "version": "3.24.0",
   "date": "18 Dec 2026",
   "notes": [
-    "Groceries now has a Cart and Orders — for admins and every family member",
-    "Tap ✓ Have on an item that ran out and it goes into the cart (it doesn't disappear)",
-    "Place order: confirm the items, get an order number with date and time, send it on WhatsApp",
-    "Tick items as they arrive, or Mark all arrived; status shows Placed, Part arrived, Delivered",
-    "Items that didn't come can be ordered again now or kept for the next order, where you confirm them"
+    "Groceries: the button now says ＋ Add to cart (instead of ✓ Have)",
+    "In the cart, set how much with − / + and pick the unit (kg, g, L, packet…)",
+    "The quantity goes into the order and the WhatsApp message",
+    "Works the same for admins and family"
   ]
 }
