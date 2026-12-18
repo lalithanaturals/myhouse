@@ -1,10 +1,9 @@
 {
-  "version": "3.25.1",
+  "version": "3.26.0",
   "date": "18 Dec 2026",
   "notes": [
-    "Groceries: the list no longer jumps when you tap ＋ Add to cart",
-    "A small pop and highlight shows which item went into the cart",
-    "Header lined up with the cards on phones; the Back button sits clear of the awning",
-    "Shop WhatsApp link readable in every design"
+    "Ledger on phones: one clear line per entry — what it was, the amount in green (+) or red (−), and category · mode · who underneath",
+    "Entries grouped under each date",
+    "Backup card moved to the end of the More page"
   ]
 }
