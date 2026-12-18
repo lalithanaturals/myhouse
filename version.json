@@ -1,10 +1,10 @@
 {
-  "version": "3.25.0",
+  "version": "3.25.1",
   "date": "18 Dec 2026",
   "notes": [
-    "Groceries list redesigned: one clean line per item with a single ＋ Add to cart button",
-    "Tap an item's name to edit its qty, unit, price, category or monthly setting",
-    "Categories fold away — tap a category to open it; search opens matches",
-    "Simple summary strip instead of four boxes; ＋ New item button at the top"
+    "Groceries: the list no longer jumps when you tap ＋ Add to cart",
+    "A small pop and highlight shows which item went into the cart",
+    "Header lined up with the cards on phones; the Back button sits clear of the awning",
+    "Shop WhatsApp link readable in every design"
   ]
 }
