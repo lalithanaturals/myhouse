@@ -1,9 +1,10 @@
 {
-  "version": "3.21.0",
+  "version": "3.22.0",
   "date": "18 Dec 2026",
   "notes": [
-    "Groceries: Send list on WhatsApp opens WhatsApp with your To-buy list ready to send",
-    "Save your shop’s WhatsApp number to send it to them directly",
-    "The list is numbered and grouped by category with a total"
+    "Simpler groceries: each item has one button — 🛒 Need or ✓ Have",
+    "Three steps shown at the top: mark Need → Send to shop on WhatsApp → Everything arrived",
+    "Family members get the same simple list and can send it on WhatsApp too",
+    "Need marks from family show up for admins straight away"
   ]
 }
