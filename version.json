@@ -1,9 +1,7 @@
 {
-  "version": "3.18.0",
-  "date": "17 Dec 2026",
+  "version": "3.19.2",
+  "date": "18 Dec 2026",
   "notes": [
-    "Phones: everything is more compact — smaller cards, tiles three to a row, tighter spacing",
-    "Design → Make it yours: text size, spacing, phone layout, section tiles, corners, shadows, animations and button colour",
-    "Every option works with every design; Reset puts them back"
+    "Fixed: with Small or Large text, the side menu now reaches the bottom of the screen and the page fills the full width"
   ]
 }
