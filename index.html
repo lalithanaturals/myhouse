@@ -930,6 +930,11 @@ auth.onAuthStateChanged(async u=>{if(!u){overlay();return}
 if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
 const $=s=>document.querySelector(s);
 let thEdit=false,gAddSec=null;
+/* Text size uses zoom; keep the menu full height and the page full width in every browser */
+function fixZoom(){const r=document.documentElement,z={small:.9,large:1.1}[r.dataset.text]||1,app=document.querySelector('#root .app');if(!app)return;const side=app.querySelector(':scope>.side');app.style.width='';app.style.minHeight='';if(side)side.style.height='';if(z===1)return;
+ const w=app.getBoundingClientRect().width;if(Math.abs(w-document.documentElement.clientWidth)>2)app.style.width=(document.documentElement.clientWidth/z)+'px';
+ app.style.minHeight=(innerHeight/z)+'px';if(side&&innerWidth>860&&!side.classList.contains('open'))side.style.height=`calc(${innerHeight/z}px - ${r.dataset.glass==='1'?24:0}px)`}
+addEventListener('resize',()=>requestAnimationFrame(fixZoom));
 const STOCKLIST=[["Groceries", ["Bobbarlu", "Brown chana", "Green moong dal split", "Green moong dal whole", "Groundnuts", "Horsegram", "Jaggery", "Kabuli chana", "Masoor dal", "Red rajma", "Sabudana (small)", "Tamrind", "Urad dal skin", "White rajma", "Flax seeds", "Basil seeds", "Barley", "Soya beans", "Corn", "Bombay rava (white)", "Bansi rava (semi red)", "Wheat rava (red)", "Yellow jowar rava / pacha jonna rava", "White jowar rava / tella jonna rava", "Idly rava", "Toor dal", "Chana dal", "Roasted bengal gram", "Urad dal", "Sugar", "Moong dal", "Barley podi", "Barley rava", "Barley seeds", "Chia seeds", "Sabja"]], ["Dry fruits", ["Anjeer (bigsize)", "Black dry dates", "Black kismiss", "Camel dates", "Cherries", "Dry grapes", "Dry mango", "Green kismiss", "Kimia dates", "Kiwi dry", "Moto badam", "Muzafati dates", "Plain pista", "Pumpkin seeds", "Salted pista", "Skin cashew", "Sunflower seeds", "Wallnuts shell", "Watermelon seeds", "Yellow Dry dates", "Yellow Kismis"]], ["Spices", ["Ajwain / Waamu", "Bay leaf / Biriyani leaf", "Black elachi", "Black pepper / Miriyalu", "Cardamom/Elachi", "Cinamon flat / Dalchinachekka", "Cinamon roll / Dalchinachekka", "Cloves / Lavangam", "Dry ginger / Sonti", "Fenugreek/ Menthi", "Jaifal with shell / Jaji kaya", "Javithri", "Jeera", "Kasuri methi", "Maratti moggu big", "Salted Amla", "Stone flower", "Shajeera", "Somp green", "Star anise"]]];
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.addEventListener('pointerdown',e=>{if(document.documentElement.dataset.motion&&document.documentElement.dataset.motion!=='full')return;const b=e.target.closest('button,.tile,.sw');if(!b||b.disabled||b.classList.contains('x'))return;if(getComputedStyle(b).position==='static')b.style.position='relative';const r=b.getBoundingClientRect(),w=document.createElement('span');w.className='hhrip';const i=document.createElement('i');i.style.left=(e.clientX-r.left)+'px';i.style.top=(e.clientY-r.top)+'px';w.append(i);b.append(w);setTimeout(()=>w.remove(),650)},{passive:true});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1411,7 +1416,7 @@ A.switchHome=()=>DRIVE()?.switchHome();
 X.daccent=t=>{commit(()=>S.design.accent=t.value)};
 X.accrole=t=>{const D=DRIVE();if(!D||role!=='admin')return;const em=t.dataset.u;if(em===D.owner){toast('The owner is always an admin');render();return}setStatus('Saving…');D.setRole(em,t.value).then(()=>{setStatus('All changes saved');toast(t.value==='admin'?em+' is now an admin':em+' is now family');render()}).catch(()=>setStatus('Could not change the role'))};
 /* ---------- version number and update check ---------- */
-const APP_VERSION='3.19.1',APP_DATE='17 Dec 2026';
+const APP_VERSION='3.19.2',APP_DATE='17 Dec 2026';
 const whoInfo=()=>{const w=window.claude?.who||{};return{name:w.name||(typeof PROF!=='undefined'&&me&&PROF[me])||'',email:w.email||(typeof me==='string'&&me.includes('@')?me:''),role:role==='admin'?'Admin':role==='family'?'Family':role==='local'?'This device only':''}};
 const whoHTML=()=>{const w=whoInfo();if(!w.name&&!w.email)return w.role?`<span class="who"><i>?</i><span><b>Not signed in</b><small>${w.role}</small></span></span>`:'';const ini=String(w.name||w.email).trim().charAt(0).toUpperCase();return `<span class="who"><i>${esc(ini)}</i><span><b>${esc(w.name||w.email)}</b>${w.name&&w.email?`<small>${esc(w.email)}</small>`:''}${w.role?`<small class="role">${w.role}</small>`:''}</span></span>`};
 const whoChip=()=>{const w=whoInfo();if(!w.name&&!w.email)return '';return `<span class="chip whochip" title="${esc(w.email)}"><i>${esc(String(w.name||w.email).trim().charAt(0).toUpperCase())}</i>${esc((w.name||w.email).split(' ')[0])}${w.role?' · '+w.role:''}</span>`};
@@ -1680,7 +1685,7 @@ trackNav();addEventListener('hashchange',trackNav);
 A.goBack=()=>{if(navStack.length>1)history.back();else location.hash=role==='family'?'':'home'};
 {const wrap=fn=>function(){const sd=document.querySelector('#root .side'),y=sd?sd.scrollTop:0,nv=document.querySelector('#root .snav'),nx=nv?nv.scrollLeft:0;
 fn.apply(this,arguments);
-if(!document.querySelector('#root .side.open'))document.documentElement.classList.remove('menu-open');
+if(!document.querySelector('#root .side.open'))document.documentElement.classList.remove('menu-open');try{fixZoom()}catch(e){}
 const s2=document.querySelector('#root .side');if(s2&&y)s2.scrollTop=y;const n2=document.querySelector('#root .snav');if(n2&&nx)n2.scrollLeft=nx;
 const h=location.hash.slice(1),t=document.querySelector('#root .top > div');
 if(t&&h&&!['home','today','f-today'].includes(h)&&!t.querySelector('.backbtn'))t.insertAdjacentHTML('afterbegin','<button type="button" class="sm ghost backbtn" data-act="goBack" aria-label="Go back">← Back</button>')};
