@@ -1,10 +1,11 @@
 {
-  "version": "3.22.0",
+  "version": "3.23.0",
   "date": "18 Dec 2026",
   "notes": [
-    "Simpler groceries: each item has one button — 🛒 Need or ✓ Have",
-    "Three steps shown at the top: mark Need → Send to shop on WhatsApp → Everything arrived",
-    "Family members get the same simple list and can send it on WhatsApp too",
-    "Need marks from family show up for admins straight away"
+    "Groceries now has a Cart and Orders — for admins and every family member",
+    "Tap ✓ Have on an item that ran out and it goes into the cart (it doesn't disappear)",
+    "Place order: confirm the items, get an order number with date and time, send it on WhatsApp",
+    "Tick items as they arrive, or Mark all arrived; status shows Placed, Part arrived, Delivered",
+    "Items that didn't come can be ordered again now or kept for the next order, where you confirm them"
   ]
 }
