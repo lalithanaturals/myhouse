@@ -1,7 +1,7 @@
 {
-  "version": "3.28.0",
+  "version": "3.28.1",
   "date": "22 Dec 2026",
   "notes": [
-    "Loan payments from Loan Return Book now reach MyHouse on every device, not only the browser where they were recorded"
+    "iPhone app: the top bar no longer slides under the clock and battery; the status-bar area matches your design"
   ]
 }
