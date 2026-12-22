@@ -1,7 +1,8 @@
 {
-  "version": "3.28.2",
+  "version": "3.28.3",
   "date": "22 Dec 2026",
   "notes": [
-    "iPhone app: no more blurry band at the top — the status bar is now a solid strip in your design's colour"
+    "iPhone app: solid colour band behind the clock and battery, header clear of the blur",
+    "Bottom buttons sit above the iPhone home bar again"
   ]
 }
