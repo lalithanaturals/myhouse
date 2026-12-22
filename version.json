@@ -1,9 +1,10 @@
 {
-  "version": "3.26.0",
+  "version": "3.27.0",
   "date": "18 Dec 2026",
   "notes": [
-    "Ledger on phones: one clear line per entry — what it was, the amount in green (+) or red (−), and category · mode · who underneath",
-    "Entries grouped under each date",
-    "Backup card moved to the end of the More page"
+    "Ready for iPhone: add it to your Home Screen from Safari and it opens full-screen like an app",
+    "Opens faster and still shows the app on a weak signal",
+    "Fits around the iPhone notch and home bar",
+    "More page shows how to install it"
   ]
 }
