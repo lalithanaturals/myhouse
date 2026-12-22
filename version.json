@@ -1,7 +1,7 @@
 {
-  "version": "3.28.1",
+  "version": "3.28.2",
   "date": "22 Dec 2026",
   "notes": [
-    "iPhone app: the top bar no longer slides under the clock and battery; the status-bar area matches your design"
+    "iPhone app: no more blurry band at the top — the status bar is now a solid strip in your design's colour"
   ]
 }
