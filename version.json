@@ -1,10 +1,7 @@
 {
-  "version": "3.27.0",
-  "date": "18 Dec 2026",
+  "version": "3.28.0",
+  "date": "22 Dec 2026",
   "notes": [
-    "Ready for iPhone: add it to your Home Screen from Safari and it opens full-screen like an app",
-    "Opens faster and still shows the app on a weak signal",
-    "Fits around the iPhone notch and home bar",
-    "More page shows how to install it"
+    "Loan payments from Loan Return Book now reach MyHouse on every device, not only the browser where they were recorded"
   ]
 }
