@@ -1,8 +1,9 @@
 {
-  "version": "3.28.3",
+  "version": "3.29.0",
   "date": "22 Dec 2026",
   "notes": [
-    "iPhone app: solid colour band behind the clock and battery, header clear of the blur",
-    "Bottom buttons sit above the iPhone home bar again"
+    "Balances: a Passbook for the House locker, the Safe, every account and each person — every entry with money in, out and the running balance",
+    "Tap any place on Balances to open its passbook; pick a month or All time",
+    "Copy for Excel from the passbook"
   ]
 }
