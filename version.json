@@ -1,7 +1,9 @@
 {
-  "version": "3.29.0",
-  "date": "25 Dec 2026",
+  "version": "3.30.0",
+  "date": "29 Dec 2026",
   "notes": [
-    "New: cash from the Lalitha Events app waits on Approvals until an admin approves it"
+    "Cash put in or taken out of the house in the Lalitha Events app now comes here, on Approvals",
+    "Turn on “Add by itself” there once, and new cash goes into the ledger without asking",
+    "If you already typed the same cash, it offers to link it instead of adding it twice"
   ]
 }
